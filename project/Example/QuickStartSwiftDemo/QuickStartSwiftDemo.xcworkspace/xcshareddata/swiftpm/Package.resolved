@@ -1,0 +1,42 @@
+{
+  "originHash" : "6c1195e8d1eaad140f017a020e861753f44d1bcb7e5af16f574aefdffe6a7d4c",
+  "pins" : [
+    {
+      "identity" : "mjextension",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/CoderMJLee/MJExtension.git",
+      "state" : {
+        "revision" : "03ceefbcb51be045e0b4d252442a2fb2939d52ae",
+        "version" : "3.4.2"
+      }
+    },
+    {
+      "identity" : "snapkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SnapKit/SnapKit.git",
+      "state" : {
+        "revision" : "2842e6e84e82eb9a8dac0100ca90d9444b0307f4",
+        "version" : "5.7.1"
+      }
+    },
+    {
+      "identity" : "sud-mgp-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SudTechnology/sud-mgp-ios.git",
+      "state" : {
+        "revision" : "8c63727c878c0ca63ab3e069dd773516cc54773e",
+        "version" : "1.6.10"
+      }
+    },
+    {
+      "identity" : "sudmgpwrapper",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SudTechnology/SudMGPWrapper.git",
+      "state" : {
+        "revision" : "ea57f1603643193b64c7c1ea8c88d8a017330226",
+        "version" : "1.6.6"
+      }
+    }
+  ],
+  "version" : 3
+}

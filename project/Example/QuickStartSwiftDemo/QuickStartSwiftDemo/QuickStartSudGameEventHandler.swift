@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SudGIPWrapper
 
 
 class QuickStartSudGameEventHandler: SudGameBaseEventHandler { // Replace SomeBaseClass with the actual superclass if needed
