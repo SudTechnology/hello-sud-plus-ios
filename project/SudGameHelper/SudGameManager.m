@@ -41,7 +41,7 @@
     __weak typeof(self) weakSelf = self;
     [self.sudGameEventHandler onGetCode:configModel.userId success:^(NSString * _Nonnull code) {
         NSLog(@"on getCode success");
-        [weakSelf initSudGIPSDK:configModel code:code success:success fail:fail];
+        [weakSelf initSUDGISDK:configModel code:code success:success fail:fail];
     } fail:fail];
 }
 
@@ -54,7 +54,7 @@
 #pragma mark --- private
 
 /// 初始化游戏SudMDP SDK
-- (void)initSudGIPSDK:(SudGameLoadConfigModel *)configModel
+- (void)initSUDGISDK:(SudGameLoadConfigModel *)configModel
                  code:(NSString *)code
               success:(SudGmSuccessVoidBlock)success
                  fail:(SudGmFailedBlock)fail  {
@@ -68,27 +68,27 @@
         return;
     }
     /// Show how to embed a local pkg in the project
-    //    [[SudGIP getCfg]addEmbeddedMGPkg:1763401430010871809 mgPath:@"GreedyStar_1.0.0.1.sp"];
-    NSString *version = [SudGIP getVersion];
-    NSString *versionAlis = [SudGIP getVersionAlias];
-    NSLog(@"SudGIP:version:%@,versionAlis:%@", version, versionAlis);
-    // 2. 初始化SudMGP SDK<SudGIP initSDK>
-    // 2. Initialize the SudMGP SDK <SudGIP initSDK>
-    SudInitSDKParamModel *paramModel = SudInitSDKParamModel.new;
+    //    [[SUDGI getCfg]addEmbeddedMGPkg:1763401430010871809 mgPath:@"GreedyStar_1.0.0.1.sp"];
+    NSString *version = [SUDGI getVersion];
+    NSString *versionAlis = [SUDGI getVersionAlias];
+    NSLog(@"SUDGI:version:%@,versionAlis:%@", version, versionAlis);
+    // 2. 初始化SudMGP SDK<SUDGI initSDK>
+    // 2. Initialize the SudMGP SDK <SUDGI initSDK>
+    SUDInitSDKParamModel *paramModel = SUDInitSDKParamModel.new;
     paramModel.appId = configModel.appId;
     paramModel.appKey = configModel.appKey;
     paramModel.userId = configModel.userId;
     paramModel.isTestEnv = configModel.isTestEnv;
-    [SudGIP initSDK:paramModel listener:^(int retCode,NSString * _Nonnull retMsg) {
+    [SUDGI initSDK:paramModel listener:^(int retCode,NSString * _Nonnull retMsg) {
         
         if (retCode != 0) {
-            NSLog(@"ISudFSMMG:initGameSDKWithAppID init sdk failed :%@(%@)", retMsg, @(retCode));
+            NSLog(@"ISUDFSMMG:initGameSDKWithAppID init sdk failed :%@(%@)", retMsg, @(retCode));
             if (fail) {
                 fail(retCode, retMsg);
             }
             return;
         }
-        NSLog(@"ISudFSMMG:initGameSDKWithAppID: init sdk successfully");
+        NSLog(@"ISUDFSMMG:initGameSDKWithAppID: init sdk successfully");
         // 加载游戏
         // Load the game
         [weakSelf loadMG:configModel code:code success:success fail:fail];
@@ -127,9 +127,9 @@
     // 必须配置当前登录用户
     // The current login user must be configured
     [self.sudGameEventHandler.sudFSMMGDecorator setCurrentUserId:configModel.userId];
-    // 3. 加载SudMGP SDK<SudGIP loadMG>，注：客户端必须持有iSudFSTAPP实例
-    // 3. Load SudMGP SDK<SudGIP loadMG>. Note: The client must hold the iSudFSTAPP instance
-    SudLoadMGParamModel *paramModel = SudLoadMGParamModel.new;
+    // 3. 加载SudMGP SDK<SUDGI loadMG>，注：客户端必须持有iSudFSTAPP实例
+    // 3. Load SudMGP SDK<SUDGI loadMG>. Note: The client must hold the iSudFSTAPP instance
+    SUDLoadMGParamModel *paramModel = SUDLoadMGParamModel.new;
     paramModel.userId = configModel.userId;
     paramModel.roomId = configModel.roomId;
     paramModel.code = code;
@@ -137,7 +137,7 @@
     paramModel.language = configModel.language;
     paramModel.gameViewContainer = configModel.gameView;
     paramModel.authorizationSecret = configModel.authorizationSecret;
-    id <ISudFSTAPP> iSudFSTAPP = [SudGIP loadMG:paramModel fsmMG:self.sudGameEventHandler.sudFSMMGDecorator];
+    id <ISUDFSTAPP> iSudFSTAPP = [SUDGI loadMG:paramModel fsmMG:self.sudGameEventHandler.sudFSMMGDecorator];
     if (!iSudFSTAPP) {
         if (fail){
             fail(-1, @"loadMG error, please check detail from console");

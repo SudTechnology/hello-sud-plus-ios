@@ -1,5 +1,5 @@
 # Uncomment the next line to define a global platform for your project
-platform :ios, '12.0'
+platform :ios, '15.0'
 #source 'https://github.com/CocoaPods/Specs.git'
 #source 'https://github.com/volcengine/volcengine-specs.git’
 
@@ -11,7 +11,7 @@ target 'HelloSudPlus' do
   # 富文本
   #  pod 'YYText', '~> 1.0.7'
   # fixed xcode 15接口废弃引擎奔溃问题
-  pod 'YYText', :git =>'https://github.com/kaniel520/YYText.git', :tag => '1.0.9'
+  pod 'YYText', :git =>'https://github.com/kaniel520/YYText.git', :tag => '1.1.0'
   # 自动布局
   pod 'Masonry', '~> 1.1.0'
   # json序列化
@@ -62,15 +62,8 @@ target 'HelloSudPlus' do
   # tx腾讯云SDK
   #pod 'TXLiteAVSDK_TRTC', :podspec => 'https://liteav.sdk.qcloud.com/pod/liteavsdkspec/TXLiteAVSDK_TRTC.podspec'
   pod 'TXLiteAVSDK_TRTC', '~> 10.2.11418'
-  # SudMGP包装类
-  #  pod 'SudGIPWrapper', :path => '../../'
-  # 标准版（不支持部分游戏，包体较小）
-  pod 'SudGIP', '~> 1.6.3'
-  pod 'SudGIPWrapper'
-  
-  # pro版本（支持全部游戏，包体会大一些）
-#  pod 'SudGIP-pro', '~> 1.6.3'
-#  pod 'SudGIPWrapper-pro'
+  # SUDGI 包装类
+  pod 'SUDGIWrapper', :path => '../../'
 # 语音识别
 pod 'SudASR', :path => '../../'
 #  pod 'SudASR'
@@ -82,6 +75,13 @@ pod 'SudASR', :path => '../../'
   # 分页点
   #  pod 'XHPageControl'
   pod 'Protobuf', '3.22.3'
+  
+  pod 'SUDCoreKit', :path => '../../'
+  pod 'SUDReport', :path => '../../'
+  pod 'SUDGI', :path => '../../'
+
+#  # 音频编码功能
+#  pod 'SUDGI/shine', :path => '../../'
 end
 
 
@@ -91,42 +91,21 @@ post_install do |installer|
       #      config.build_settings['ARCHS'] = 'arm64'
       config.build_settings['ENABLE_BITCODE'] = 'NO'
       # 14.3版本xcode编译问题
-      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 11.0
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '11.0'
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
       end
     end
   end
-  
-  
-#  #移除三方库BitCode
-#  bitcode_strip_path = `xcrun --find bitcode_strip`.chop!
-# 
-#  def strip_bitcode_from_framework(bitcode_strip_path, framework_relative_path)
-#    framework_path = File.join(Dir.pwd, framework_relative_path)
-#    command = "#{bitcode_strip_path} #{framework_path} -r -o #{framework_path}"
-#    puts "Stripping bitcode: #{command}"
-#    system(command)
-#  end
-# 
-#  framework_paths = [
-#    "Pods/NERtcAiDenoise.framework/NERtcAiDenoise",
-#    "Pods/NERtcAiHowling.framework/NERtcAiHowling",
-#    "Pods/NERtcBeauty.framework/NERtcBeauty",
-#    "Pods/NERtcFaceDetect.framework/NERtcFaceDetect",
-#    "Pods/NERtcPersonSegment.framework/NERtcPersonSegment",
-#    "Pods/NERtcReplayKit.framework/NERtcReplayKit",
-#    "Pods/NERtcSDK.framework/NERtcSDK",
-#    "Pods/NERtcnn.framework/NERtcnn",
-#
-#    "Pods/NIMSDK.framework/NIMSDK",
-#    "Pods/RongRTCLib.framework/RongRTCLib",
-#    "Pods/SudNFT.framework/SudNFT",
-#    "Pods/ZIM.framework/ZIM",
-#    "Pods/ZegoExpressEngine.framework/ZegoExpressEngine",
-#  ]
-# 
-#  framework_paths.each do |framework_relative_path|
-#    strip_bitcode_from_framework(bitcode_strip_path, framework_relative_path)
-#  end
+
+  # 修复新版 Xcode SDK 中 netinet6/in6.h 私有头文件问题
+  Dir.glob('Pods/**/*.{m,mm}').each do |file|
+    content = File.read(file)
+    if content.include?("#import <netinet6/in6.h>")
+      content.gsub!("#import <netinet6/in6.h>\n", '')
+      File.chmod(0644, file)
+      File.write(file, content)
+      puts "✅ 已修复 #{file} 的 netinet6/in6.h 问题"
+    end
+  end
 end
 

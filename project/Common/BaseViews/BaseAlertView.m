@@ -17,7 +17,8 @@ static BaseAlertView *h_alertView = nil;
 
 /// 展示弹窗
 - (void)hs_show {
-    self.frame = CGRectMake(0, 0, kScreenWidth, kScreenHeight);
+    self.frame = self.superview.bounds;
+    self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     self.alpha = 0;
     [UIView animateWithDuration:0.2 animations:^{
         self.alpha = 1;

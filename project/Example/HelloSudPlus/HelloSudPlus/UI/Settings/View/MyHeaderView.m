@@ -49,25 +49,28 @@
 
 - (void)dtLayoutViews {
     [self.headerView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.mas_equalTo(7 + kAppSafeTop);
+        make.top.mas_equalTo(7);
         make.leading.mas_equalTo(8);
         make.size.mas_equalTo(CGSizeMake(56, 56));
     }];
     [self.userNameLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.leading.mas_equalTo(self.headerView.mas_trailing).offset(10);
+        make.trailing.lessThanOrEqualTo(self.deleteBtn.mas_leading).offset(-8);
         make.top.mas_equalTo(self.headerView.mas_top).offset(3);
         make.size.mas_greaterThanOrEqualTo(CGSizeZero);
     }];
     [self.userIdLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.leading.mas_equalTo(self.headerView.mas_trailing).offset(10);
+        make.trailing.lessThanOrEqualTo(self.deleteBtn.mas_leading).offset(-8);
         make.top.mas_equalTo(self.userNameLabel.mas_bottom).offset(6);
         make.size.mas_greaterThanOrEqualTo(CGSizeZero);
     }];
     [self.walletAddressLabel dt_cornerRadius:10];
     [self.walletAddressLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.leading.mas_equalTo(self.headerView.mas_trailing).offset(10);
+        make.trailing.lessThanOrEqualTo(self.deleteBtn.mas_leading).offset(-8);
         make.top.mas_equalTo(self.userNameLabel.mas_bottom).offset(6);
-        make.width.equalTo(@160);
+        make.width.equalTo(@160).priorityHigh();
         make.height.equalTo(@20);
     }];
     [self.deleteBtn mas_makeConstraints:^(MASConstraintMaker *make) {

@@ -46,18 +46,22 @@
 
 - (void)dtLayoutViews {
     [self.searchHeaderView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.leading.trailing.mas_equalTo(self.view);
+        make.top.mas_equalTo(self.view);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing);
         make.height.mas_greaterThanOrEqualTo(0);
     }];
     [self.titleCategoryView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(self.searchHeaderView.mas_bottom);
-        make.centerX.equalTo(self.view);
-        make.leading.trailing.equalTo(@0);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing);
         make.height.equalTo(@44);
     }];
     [self.listContainerView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.titleCategoryView.mas_bottom).offset(0);
-        make.leading.trailing.bottom.equalTo(@0);
+        make.top.equalTo(self.titleCategoryView.mas_bottom);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
     }];
 }
 

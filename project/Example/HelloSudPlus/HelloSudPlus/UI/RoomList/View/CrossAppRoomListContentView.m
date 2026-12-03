@@ -16,6 +16,7 @@
 @property(nonatomic, strong) UICollectionView *collectionView;
 @property(nonatomic, strong) NSMutableArray <CrossRoomModel *> *dataList;
 @property(nonatomic, strong) UILabel *noDataLabel;
+@property(nonatomic, assign) CGSize lastCollectionViewSize;
 @end
 
 @implementation CrossAppRoomListContentView
@@ -36,7 +37,7 @@
         make.top.mas_equalTo(0);
         make.leading.mas_equalTo(16);
         make.trailing.mas_equalTo(-16);
-        make.bottom.mas_equalTo(-kTabBarHeight);
+        make.bottom.mas_equalTo(0);
     }];
     [self.noDataLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.mas_equalTo(@109);
@@ -44,6 +45,17 @@
         make.size.mas_greaterThanOrEqualTo(CGSizeZero);
     }];
 
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    CGSize size = self.collectionView.bounds.size;
+    if (size.width > 0 && !CGSizeEqualToSize(size, self.lastCollectionViewSize)) {
+        self.lastCollectionViewSize = size;
+        UICollectionViewFlowLayout *layout = (UICollectionViewFlowLayout *)self.collectionView.collectionViewLayout;
+        layout.itemSize = CGSizeMake(MAX(1, floor((size.width - 7) / 2)), 168);
+        [layout invalidateLayout];
+    }
 }
 
 - (void)dtConfigUI {
@@ -130,9 +142,7 @@
 
         UICollectionViewFlowLayout *flowLayout = [[UICollectionViewFlowLayout alloc] init];
         flowLayout.scrollDirection = UICollectionViewScrollDirectionVertical;
-        CGFloat itemW = floor((kScreenWidth - 32 - 7) / 2);
-        CGFloat itemH = 168;
-        flowLayout.itemSize = CGSizeMake(itemW, itemH);
+        flowLayout.itemSize = CGSizeMake(1, 168);
         flowLayout.minimumLineSpacing = 7;
         flowLayout.minimumInteritemSpacing = 7;
         flowLayout.sectionInset = UIEdgeInsetsMake(20, 0, 0, 0);

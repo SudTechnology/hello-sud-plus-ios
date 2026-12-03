@@ -17,7 +17,7 @@
 }
 
 /// 游戏: 游戏结算状态     MG_COMMON_GAME_SETTLE
-- (void)onGameMGCommonGameSettle:(nonnull id<ISudFSMStateHandle>)handle model:(MGCommonGameSettleModel *)model {
+- (void)onGameMGCommonGameSettle:(nonnull id<ISUDFSMStateHandle>)handle model:(MGCommonGameSettleModel *)model {
     if ([self.vc respondsToSelector:@selector(onGameMGCommonGameSettle:model:)]) {
         [self.vc onGameMGCommonGameSettle:handle model:model];
     }

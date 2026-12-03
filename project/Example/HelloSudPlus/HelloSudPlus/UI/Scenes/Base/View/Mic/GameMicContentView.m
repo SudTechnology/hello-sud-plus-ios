@@ -219,10 +219,10 @@
     return _micArr;
 }
 
-- (void)setISudFSMMG:(SudFSMMGDecorator *)iSudFSMMG {
-    _iSudFSMMG = iSudFSMMG;
+- (void)setISUDFSMMG:(SudFSMMGDecorator *)ISUDFSMMG {
+    _ISUDFSMMG = ISUDFSMMG;
     for (AudioMicroView *v in self.micArr) {
-        v.iSudFSMMG = iSudFSMMG;
+        v.ISUDFSMMG = ISUDFSMMG;
     }
 }
 

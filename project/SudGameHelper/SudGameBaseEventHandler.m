@@ -56,11 +56,17 @@
 
 - (nonnull GameViewInfoModel *)onGetGameViewInfo {
     GameViewInfoModel *m = [[GameViewInfoModel alloc] init];
-    CGRect gameViewRect = self.loadConfigModel.gameView.bounds;
-    // 默认游戏展示区域
-    // Default area of game display
+    UIView *gameView = self.loadConfigModel.gameView;
+    CGRect gameViewRect = gameView.bounds;
+    UIEdgeInsets safeArea = gameView.safeAreaInsets;
+    // 使用当前游戏容器的逻辑尺寸和安全区，由回调统一换算为渲染像素。
+    // Use the current game container; the callback converts points to render pixels.
     m.view_size.width = gameViewRect.size.width;
     m.view_size.height = gameViewRect.size.height;
+    m.view_game_rect.top = safeArea.top;
+    m.view_game_rect.left = safeArea.left;
+    m.view_game_rect.right = safeArea.right;
+    m.view_game_rect.bottom = safeArea.bottom;
     return m;
 }
 
@@ -70,7 +76,7 @@
 
 #pragma mark 启动游戏开发者针对游戏相关自定义配置 Launch game developer for game related custom configuration
 
-- (void)onGetGameCfg:(nonnull id <ISudFSMStateHandle>)handle dataJson:(nonnull NSString *)dataJson {
+- (void)onGetGameCfg:(nonnull id <ISUDFSMStateHandle>)handle dataJson:(nonnull NSString *)dataJson {
 
     // 默认游戏配置
     // Default game configuration
@@ -80,41 +86,43 @@
     [handle success:configJsonStr];
 }
 
-- (void)onGetGameViewInfo:(nonnull id <ISudFSMStateHandle>)handle dataJson:(nonnull NSString *)dataJson {
+- (void)onGetGameViewInfo:(nonnull id <ISUDFSMStateHandle>)handle dataJson:(nonnull NSString *)dataJson {
 
-    NSAssert(self.loadConfigModel.gameView, @"Must set the gameView");
-    // 屏幕缩放比例，游戏内部采用px，需要开发者获取本设备比值 x 屏幕点数来获得真实px值设置相关字段中
-    // Screen scaling, px is used inside the game, the developer needs to obtain the device ratio x screen points to get the real px value set in the relevant fields
-    CGFloat scale = [[UIScreen mainScreen] nativeScale];
-    GameViewInfoModel *m = [self onGetGameViewInfo];
-    // 游戏展示区域
-    // Game display area
-    m.view_size.width = (NSInteger)(m.view_size.width * scale);
-    m.view_size.height = (NSInteger)(m.view_size.height * scale);
-    // 游戏内容布局安全区域，根据自身业务调整顶部间距
-    // Game content layout security area, adjust the top spacing according to their own business
-    // 顶部间距
-    // top spacing
-    m.view_game_rect.top = (NSInteger)(m.view_game_rect.top * scale);
-    // 左边
-    // To the left
-    m.view_game_rect.left = (NSInteger)(m.view_game_rect.left * scale);
-    // 右边
-    // Right
-    m.view_game_rect.right = (NSInteger)(m.view_game_rect.right * scale);
-    // 底部安全区域
-    // Bottom safe area
-    m.view_game_rect.bottom = (NSInteger)(m.view_game_rect.bottom * scale);
+    UIView *gameView = self.loadConfigModel.gameView;
+    NSAssert(gameView, @"Must set the gameView");
+    // 与游戏渲染层使用相同倍率；Duo 展开后的 nativeScale 可能不同。
+    // Match the game drawable scale, which can differ from nativeScale on Duo.
+    UIScreen *screen = gameView.window.screen ?: UIScreen.mainScreen;
+    CGFloat scale = screen.scale;
+    GameViewInfoModel *viewInfo = [self onGetGameViewInfo];
+    // 不修改宿主返回的 point 模型，避免复用模型时重复放大。
+    // Keep the host's point model unchanged when it is reused for later queries.
+    GameViewInfoModel *m = [[GameViewInfoModel alloc] init];
+    m.view_size.width = (NSInteger)(viewInfo.view_size.width * scale);
+    m.view_size.height = (NSInteger)(viewInfo.view_size.height * scale);
+    m.view_game_rect.top = (NSInteger)(viewInfo.view_game_rect.top * scale);
+    m.view_game_rect.left = (NSInteger)(viewInfo.view_game_rect.left * scale);
+    m.view_game_rect.right = (NSInteger)(viewInfo.view_game_rect.right * scale);
+    m.view_game_rect.bottom = (NSInteger)(viewInfo.view_game_rect.bottom * scale);
 
     m.ret_code = 0;
     m.ret_msg = @"success";
     NSString *viewInfoJsonStr = m.toJSON;
-    NSLog(@"onGetGameViewInfo:%@", viewInfoJsonStr);
+#ifdef DDLogDebug
+    UIApplicationState state = UIApplication.sharedApplication.applicationState;
+    NSString *appState = @"foreground-active";
+    if (state == UIApplicationStateBackground) {
+        appState = @"background";
+    } else if (state == UIApplicationStateInactive) {
+        appState = @"foreground-inactive";
+    }
+    DDLogDebug(@"onGetGameViewInfo: appState=%@ viewInfo=%@", appState, viewInfoJsonStr);
+#endif
     [handle success:viewInfoJsonStr];
 }
 
 
-- (void)onExpireCode:(nonnull id<ISudFSMStateHandle>)handle dataJson:(nonnull NSString *)dataJson {
+- (void)onExpireCode:(nonnull id<ISUDFSMStateHandle>)handle dataJson:(nonnull NSString *)dataJson {
     // 请求业务服务器刷新令牌 Code更新
     // Request the service server to refresh the token Code update
     [self onGetCode:self.loadConfigModel.userId success:^(NSString * _Nonnull code) {

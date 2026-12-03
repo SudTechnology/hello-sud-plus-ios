@@ -30,6 +30,7 @@
 @implementation AppDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+    self.taskId = UIBackgroundTaskInvalid;
     [ToastUtil setupCommonConfig];
     // 配置顶部tableview不留出状态栏
     if (@available(iOS 11.0, *)) {
@@ -47,15 +48,14 @@
     [[AppService shared] setupNetWorkHeader];
 
     [self observerNTF];
-    self.window = [[UIWindow alloc] init];
-    // 登录过后，检测刷新token
-    if (AppService.shared.login.isLogin) {
-        self.window.rootViewController = [[MainTabBarController alloc] init];
+    if (@available(iOS 13.0, *)) {
+        // SceneDelegate 按当前窗口场景创建窗口，支持折叠、展开后的原生尺寸。
     } else {
-        self.window.rootViewController = [[LoginViewController alloc] init];
+        self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
+        self.window.rootViewController = [self initialRootViewController];
+        self.window.backgroundColor = UIColor.whiteColor;
+        [self.window makeKeyAndVisible];
     }
-    self.window.backgroundColor = UIColor.whiteColor;
-    [self.window makeKeyAndVisible];
     [self configBugly];
     [[IQKeyboardManager sharedManager] setEnable:YES];
     [IQKeyboardManager sharedManager].enableAutoToolbar = NO;
@@ -75,11 +75,18 @@
     return YES;
 }
 
+- (UIViewController *)initialRootViewController {
+    if (AppService.shared.login.isLogin) {
+        return [[MainTabBarController alloc] init];
+    }
+    return [[LoginViewController alloc] init];
+}
+
 /// 加载嵌入游戏包
 - (void)loadGameEmbedPackage {
-//    [SudGIP setLogLevel:SudLogVERBOSE];
-//    [[SudGIP getCfg] addEmbeddedMGPkg:1583284410804244481 mgPath:@"customrockets.sp"];
-//    [[SudGIP getCfg] addEmbeddedMGPkg:1594978084509368321 mgPath:@"baseball.rpk"];
+//    [SUDGI setLogLevel:SudLogVERBOSE];
+//    [[SUDGI getCfg] addEmbeddedMGPkg:1583284410804244481 mgPath:@"customrockets.sp"];
+//    [[SUDGI getCfg] addEmbeddedMGPkg:1594978084509368321 mgPath:@"baseball.rpk"];
 }
 
 - (void)configBugly {
@@ -222,6 +229,18 @@
         // Fallback on earlier versions
         [DDLog addLogger:[DDASLLogger sharedInstance]]; //iOS10之前
     } // Uses os_log
+    // 保留 Wrapper 在 Debug 和 Release 下的日志输出，统一以 Info 接入 Demo。
+    [SudFSTAPPDecorator setLogHandler:^(NSString *message) {
+        [DDLog log:LOG_ASYNC_ENABLED
+             level:DDLogLevelInfo
+              flag:DDLogFlagInfo
+           context:0
+              file:__FILE__
+          function:__PRETTY_FUNCTION__
+              line:__LINE__
+               tag:nil
+            format:@"%@", message];
+    }];
     DDLogDebug(@"config log");
 }
 

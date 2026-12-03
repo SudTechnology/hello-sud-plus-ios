@@ -1,0 +1,107 @@
+#import "AudioRoomLayoutHarness.h"
+#import "Masonry.h"
+#import "DTUIView+Extension.h"
+
+// Keep UIKit geometry and the production layout methods; replace service data and
+// custom drawing only. No game SDK, room connection or notification is started.
+#define WeakSelf __weak typeof(self) weakSelf = self;
+@implementation AudioRoomMicModel
+@end
+@interface AudioLayoutServiceFixture : NSObject
+@property(nonatomic, strong) NSDictionary<NSString *, AudioRoomMicModel *> *dicMicModel;
+@property(nonatomic, strong, readonly) AudioLayoutServiceFixture *currentRoomVC;
++ (instancetype)shared;
+@end
+@implementation AudioLayoutServiceFixture
++ (instancetype)shared {
+    static AudioLayoutServiceFixture *fixture;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        fixture = [AudioLayoutServiceFixture new];
+        NSMutableDictionary *models = NSMutableDictionary.new;
+        for (NSInteger index = 0; index < 9; index++) {
+            AudioRoomMicModel *model = [AudioRoomMicModel new];
+            model.micIndex = index;
+            model.stateToken = [NSObject new];
+            models[[NSString stringWithFormat:@"%ld", (long)index]] = model;
+        }
+        fixture.dicMicModel = models;
+    });
+    return fixture;
+}
+- (instancetype)currentRoomVC { return self; }
+@end
+#define kAudioRoomService AudioLayoutServiceFixture.shared
+
+@interface SDAnimatedImageView : UIImageView @end
+@implementation SDAnimatedImageView @end
+@interface DTRippleAnimationView : UIView @end
+@implementation DTRippleAnimationView @end
+@interface DTPaddingLabel : UILabel @end
+@implementation DTPaddingLabel @end
+@interface YYLabel : UILabel @end
+@implementation YYLabel
+// Reserve the two-line nickname footprint including the production 6pt line
+// spacing and the owner's 12pt attachment; do not assume two 12pt lines.
+- (CGSize)intrinsicContentSize {
+    AudioMicroView *seat = (AudioMicroView *)self.superview;
+    return CGSizeMake(70, seat.headWidth == 72 ? 34 : 30);
+}
+@end
+
+/* PRODUCTION_MICROPHONE_INTERFACE */
+@implementation AudioMicroView
+/* PRODUCTION_MICROPHONE_METHODS */
+- (SDAnimatedImageView *)headerView {
+    if (!_headerView) _headerView = [SDAnimatedImageView new];
+    return _headerView;
+}
+- (YYLabel *)nameLabel {
+    if (!_nameLabel) _nameLabel = [YYLabel new];
+    return _nameLabel;
+}
+- (UIImageView *)giftImageView {
+    if (!_giftImageView) _giftImageView = [UIImageView new];
+    return _giftImageView;
+}
+- (DTRippleAnimationView *)rippleView {
+    if (!_rippleView) _rippleView = [DTRippleAnimationView new];
+    return _rippleView;
+}
+- (UIImageView *)gameCaptainView {
+    if (!_gameCaptainView) _gameCaptainView = [UIImageView new];
+    return _gameCaptainView;
+}
+- (UILabel *)gameStateLabel {
+    if (!_gameStateLabel) _gameStateLabel = [UILabel new];
+    return _gameStateLabel;
+}
+- (DTPaddingLabel *)gameBadgeLabel {
+    if (!_gameBadgeLabel) _gameBadgeLabel = [DTPaddingLabel new];
+    return _gameBadgeLabel;
+}
+- (UIImageView *)gamingImageView {
+    if (!_gamingImageView) _gamingImageView = [UIImageView new];
+    return _gamingImageView;
+}
+- (DTPaddingLabel *)gameimgLabel {
+    if (!_gameimgLabel) _gameimgLabel = [DTPaddingLabel new];
+    return _gameimgLabel;
+}
+@end
+
+/* PRODUCTION_AUDIO_MIC_CONTENT */
+
+@interface AudioRoomLayoutHarness ()
+@property(nonatomic, assign) BOOL audioMicLandscapeLayout;
+@end
+@implementation AudioRoomLayoutHarness
+- (void)installAudioRoomViews {
+    [self installRoomViews];
+    self.audioMicContentView = [AudioMicContentView new];
+    [self.sceneView addSubview:self.audioMicContentView];
+}
+- (BOOL)isShowAudioContent { return YES; }
+- (void)setupGameRoomContent {}
+/* PRODUCTION_AUDIO_ROOM_METHODS */
+@end

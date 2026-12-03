@@ -36,7 +36,7 @@
         make.top.mas_equalTo(0);
         make.leading.mas_equalTo(16);
         make.trailing.mas_equalTo(-16);
-        make.bottom.mas_equalTo(-kTabBarHeight);
+        make.bottom.mas_equalTo(0);
     }];
     [self.noDataLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.mas_equalTo(@109);

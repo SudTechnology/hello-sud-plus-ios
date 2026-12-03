@@ -10,8 +10,9 @@
 NS_ASSUME_NONNULL_BEGIN
 
 typedef NS_ENUM(NSInteger,SudAudioItemPlayerState) {
-    SudAudioItemPlayerStatePlaying = 0, // 播放中
-    SudAudioItemPlayerStateFinished = 1// 结束
+    SudAudioItemPlayerStatePrepare = 0, // 准备
+    SudAudioItemPlayerStatePlaying = 1, // 播放中
+    SudAudioItemPlayerStateFinished = 2// 结束
 };
 
 @interface SudAudioItem : NSObject

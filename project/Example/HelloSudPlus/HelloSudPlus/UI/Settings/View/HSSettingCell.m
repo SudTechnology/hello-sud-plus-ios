@@ -54,6 +54,7 @@
     }];
     [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.leading.mas_equalTo(20);
+        make.trailing.lessThanOrEqualTo(self.subLabel.mas_leading).offset(-8);
         make.width.height.mas_greaterThanOrEqualTo(0);
         make.centerY.equalTo(self.contentView);
 
@@ -107,6 +108,7 @@
         _titleLabel = UILabel.new;
         _titleLabel.font = [UIFont systemFontOfSize:16];
         _titleLabel.textColor = HEX_COLOR(@"#1A1A1A");
+        [_titleLabel setContentCompressionResistancePriority:UILayoutPriorityDefaultHigh - 1 forAxis:UILayoutConstraintAxisHorizontal];
     }
     return _titleLabel;
 }
@@ -117,7 +119,7 @@
         _subLabel = UILabel.new;
         _subLabel.font = [UIFont systemFontOfSize:14];
         _subLabel.textColor = HEX_COLOR(@"#8A8A8E");
-        _subLabel.textAlignment = NSTextAlignmentRight;
+        _subLabel.textAlignment = NSTextAlignmentNatural;
     }
     return _subLabel;
 }

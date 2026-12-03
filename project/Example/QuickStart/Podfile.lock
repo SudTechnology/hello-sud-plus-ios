@@ -25,10 +25,17 @@ PODS:
   - SDWebImage (5.12.2):
     - SDWebImage/Core (= 5.12.2)
   - SDWebImage/Core (5.12.2)
-  - SudGIP (1.6.7)
-  - SudGIPWrapper (1.6.2):
+  - SUDCoreKit (3.0.0)
+  - SUDGI (3.0.0):
+    - SUDCoreKit (~> 3.0.0)
+    - SUDReport (~> 3.0.0)
+  - SUDGIWrapper (1.6.1):
+    - SUDGIWrapper/SUDGIWrapper (= 1.6.1)
+  - SUDGIWrapper/SUDGIWrapper (1.6.1):
     - MJExtension (~> 3.4.1)
-    - SudGIP
+    - SUDGI
+  - SUDReport (3.0.0):
+    - SUDCoreKit (~> 3.0.0)
   - SVProgressHUD (2.2.5)
   - YYText (1.0.9)
 
@@ -41,8 +48,8 @@ DEPENDENCIES:
   - MJExtension (~> 3.4.1)
   - MJRefresh (= 3.7.5)
   - SDWebImage (= 5.12.2)
-  - SudGIP (~> 1.6.7)
-  - SudGIPWrapper
+  - SUDGI (= 3.0.0)
+  - SUDGIWrapper (from `../../`)
   - SVProgressHUD (~> 2.2.5)
   - YYText (from `https://github.com/kaniel520/YYText.git`, tag `1.1.0`)
 
@@ -56,11 +63,14 @@ SPEC REPOS:
     - MJExtension
     - MJRefresh
     - SDWebImage
-    - SudGIP
-    - SudGIPWrapper
+    - SUDCoreKit
+    - SUDGI
+    - SUDReport
     - SVProgressHUD
 
 EXTERNAL SOURCES:
+  SUDGIWrapper:
+    :path: "../../"
   YYText:
     :git: https://github.com/kaniel520/YYText.git
     :tag: 1.1.0
@@ -79,11 +89,13 @@ SPEC CHECKSUMS:
   MJExtension: 21c5f6f8c4d5d8844b7ae8fbae08fed0b501f961
   MJRefresh: fdf5e979eb406a0341468932d1dfc8b7f9fce961
   SDWebImage: 240e5c12b592fb1268c1d03b8c90d90e8c2ffe82
-  SudGIP: 0f05fc0f132034dbc542cfbe02168b92a17780fa
-  SudGIPWrapper: e09c6454ab3fa0322993b7a19d940823622836ea
+  SUDCoreKit: 99915b617241e33592e4754acdbd2f51d2677c0d
+  SUDGI: 95823828aa34d47629de1b8bf46f3f9f9607cdbc
+  SUDGIWrapper: 78b753f802007ea85d70efe899ad81516fdb66fd
+  SUDReport: a26ecdc7976db6a3a336186df4e46aa57f8ece0f
   SVProgressHUD: 1428aafac632c1f86f62aa4243ec12008d7a51d6
   YYText: 3ca7b42c083989328295d69e3a0ce0b0293f0a6a
 
-PODFILE CHECKSUM: 8214caed972e9845ac10b00cdf185adc0125c4ee
+PODFILE CHECKSUM: 514b00c05efe558de53b65c422a94709f9353d94
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.17.0

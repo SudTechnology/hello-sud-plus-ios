@@ -33,6 +33,7 @@
 @property(nonatomic, strong) HomeCategoryView *homeCategoryView;
 @property(nonatomic, assign) CGFloat itemW;
 @property(nonatomic, assign) CGFloat itemH;
+@property(nonatomic, assign) CGSize lastCollectionViewSize;
 @property(nonatomic, assign) BOOL isClickSegItem;
 /// 竞猜游戏列表
 @property(nonatomic, strong) NSArray<MoreGuessGameModel *> *quizGameInfoList;
@@ -93,6 +94,15 @@
     [self addRefreshHeader];
 }
 
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGSize size = self.collectionView.bounds.size;
+    if (size.width > 0 && !CGSizeEqualToSize(size, self.lastCollectionViewSize)) {
+        self.lastCollectionViewSize = size;
+        [self.collectionView.collectionViewLayout invalidateLayout];
+    }
+}
+
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
 }
@@ -105,19 +115,22 @@
 
 - (void)dtLayoutViews {
     [self.searchHeaderView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.leading.trailing.mas_equalTo(self.view);
+        make.top.mas_equalTo(self.view);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing);
         make.height.mas_greaterThanOrEqualTo(0);
     }];
     [self.homeCategoryView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.mas_equalTo(self.searchHeaderView.mas_bottom);
-        make.leading.trailing.mas_equalTo(self.view);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing);
         make.height.mas_equalTo(44);
     }];
     [self.collectionView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.mas_equalTo(self.homeCategoryView.mas_bottom);
-        make.leading.mas_equalTo(16);
-        make.trailing.mas_equalTo(-16);
-        make.bottom.mas_equalTo(-kTabBarHeight);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading).offset(16);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing).offset(-16);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
     }];
 }
 
@@ -372,18 +385,19 @@
 
 - (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout sizeForItemAtIndexPath:(NSIndexPath *)indexPath {
     HSSceneModel *m = self.headerSceneList[indexPath.section];
-    CGFloat itemW = (kScreenWidth - 32) / 3;
+    CGFloat availableWidth = MAX(1, CGRectGetWidth(collectionView.bounds) - collectionView.contentInset.left - collectionView.contentInset.right);
+    CGFloat itemW = MAX(1, floor(availableWidth / 3));
     CGFloat itemH = 62;
     if (m.sceneId == SceneTypeDisco) {
-        itemW = kScreenWidth - 32;
+        itemW = availableWidth;
         itemH = 200;
 
     } else if (m.sceneId == SceneTypeDanmaku) {
 
-        itemW = kScreenWidth - 32;
+        itemW = availableWidth;
         itemH = 140;
     } else if (m.sceneId == SceneTypeLeague) {
-        itemW = kScreenWidth - 32;
+        itemW = availableWidth;
         itemH = 142;
     }
 
@@ -394,7 +408,8 @@
 - (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout referenceSizeForHeaderInSection:(NSInteger)section {
     HSSceneModel *m = self.headerSceneList[section];
     UIFont *font = [UIFont systemFontOfSize:20 weight:UIFontWeightSemibold];
-    CGRect rect = [m.sceneName boundingRectWithSize:CGSizeMake(kScreenWidth - 62, 10000) options:NSStringDrawingUsesLineFragmentOrigin attributes:@{NSFontAttributeName: font} context:nil];
+    CGFloat availableWidth = MAX(1, CGRectGetWidth(collectionView.bounds) - collectionView.contentInset.left - collectionView.contentInset.right);
+    CGRect rect = [m.sceneName boundingRectWithSize:CGSizeMake(MAX(1, availableWidth - 30), 10000) options:NSStringDrawingUsesLineFragmentOrigin attributes:@{NSFontAttributeName: font} context:nil];
     CGFloat baseH = 46;
     CGFloat h = baseH + rect.size.height;
 //    switch (m.sceneId) {
@@ -422,12 +437,12 @@
 //    if ([self checkIfNeedToShowBanner:section]) {
 //        h += 124;
 //    }
-    return CGSizeMake(kScreenWidth, h);
+    return CGSizeMake(availableWidth, h);
 }
 
 // 设置Footer的尺寸
 - (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout referenceSizeForFooterInSection:(NSInteger)section {
-    return CGSizeMake(kScreenWidth, 12);
+    return CGSizeMake(MAX(1, CGRectGetWidth(collectionView.bounds) - collectionView.contentInset.left - collectionView.contentInset.right), 12);
 }
 
 - (UICollectionReusableView *)collectionView:(UICollectionView *)collectionView viewForSupplementaryElementOfKind:(NSString *)kind atIndexPath:(NSIndexPath *)indexPath {
@@ -525,6 +540,7 @@
         _collectionView.showsVerticalScrollIndicator = NO;
         _collectionView.showsHorizontalScrollIndicator = NO;
         _collectionView.contentInset = UIEdgeInsetsMake(0, 0, 20, 0);
+        _collectionView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
         [_collectionView registerClass:[GameItemCollectionViewCell class] forCellWithReuseIdentifier:@"GameItemCollectionViewCell"];
         [_collectionView registerClass:[GameItemFullCollectionViewCell class] forCellWithReuseIdentifier:@"GameItemFullCollectionViewCell"];
 

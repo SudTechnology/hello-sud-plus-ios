@@ -7,7 +7,7 @@
 //
 
 #import "DiscoRoomService.h"
-#import "SudGIPAPPState.h"
+#import "SUDGIAPPState.h"
 
 NSNotificationName const showWaitingForDancingNTF = @"showWaitingForDancingNTF";
 /// 跳舞列表更新

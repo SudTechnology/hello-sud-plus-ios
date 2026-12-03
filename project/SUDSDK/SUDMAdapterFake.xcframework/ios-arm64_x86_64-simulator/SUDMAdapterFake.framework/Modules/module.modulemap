@@ -1,0 +1,6 @@
+framework module SUDMAdapterFake {
+  umbrella header "SUDMAdapterFake-umbrella.h"
+
+  export *
+  module * { export * }
+}

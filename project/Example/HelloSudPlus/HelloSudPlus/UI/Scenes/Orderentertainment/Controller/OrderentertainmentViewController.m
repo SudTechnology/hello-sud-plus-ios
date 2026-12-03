@@ -151,7 +151,7 @@ typedef NS_ENUM(NSInteger, OrderUserStateType) {
 }
 
 /// 游戏: 游戏结算状态     MG_COMMON_GAME_SETTLE
-- (void)onGameMGCommonGameSettle:(nonnull id<ISudFSMStateHandle>)handle model:(MGCommonGameSettleModel *)model {
+- (void)onGameMGCommonGameSettle:(nonnull id<ISUDFSMStateHandle>)handle model:(MGCommonGameSettleModel *)model {
     
     for (MGCommonGameSettleResults *item in model.results) {
         if (!item.isEscaped) {

@@ -13,7 +13,7 @@ Pod::Spec.new do |spec|
     spec.default_subspec = 'Stand'
 
     spec.subspec 'Base' do |ss|
-      ss.vendored_frameworks = 'SudSDK/SudASR.xcframework'
+      ss.vendored_frameworks = 'SUDSDK/SUDASR.xcframework'
     end
 
     spec.subspec 'Stand' do |ss|

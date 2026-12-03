@@ -31,42 +31,44 @@
 
 /// 当前APP window视图
 + (UIWindow *)currentWindow {
-    UIWindow *win = [UIApplication sharedApplication].keyWindow;
-    if (win.windowLevel != UIWindowLevelNormal) {
-        for (UIWindow *w in [UIApplication sharedApplication].windows) {
-            if (w.windowLevel == UIWindowLevelNormal) {
-                win = w;
-                break;
+    UIWindow *candidate = nil;
+    if (@available(iOS 13.0, *)) {
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if (![scene isKindOfClass:UIWindowScene.class] ||
+                (scene.activationState != UISceneActivationStateForegroundActive &&
+                 scene.activationState != UISceneActivationStateForegroundInactive)) { continue; }
+            for (UIWindow *window in ((UIWindowScene *)scene).windows) {
+                if (window.windowLevel != UIWindowLevelNormal || window.isHidden) { continue; }
+                if (window.isKeyWindow) { return window; }
+                candidate = window;
             }
         }
     }
-    return win;
+    if (candidate) { return candidate; }
+    id<UIApplicationDelegate> delegate = UIApplication.sharedApplication.delegate;
+    if ([delegate respondsToSelector:@selector(window)] && delegate.window) { return delegate.window; }
+    for (UIWindow *window in UIApplication.sharedApplication.windows) {
+        if (window.windowLevel == UIWindowLevelNormal && !window.isHidden) { return window; }
+    }
+    return nil;
 }
 
 //获取当前最上层的控制器
 + (UIViewController *)currentViewController {
-    UIViewController *topVC = [UIApplication sharedApplication].keyWindow.rootViewController;
-    //循环之前tempVC和topVC是一样的
-    UIViewController *tempVC = topVC;
-    while (1) {
-        if ([topVC isKindOfClass:[UITabBarController class]]) {
-            topVC = ((UITabBarController*)topVC).selectedViewController;
+    UIViewController *controller = self.currentWindow.rootViewController;
+    while (controller) {
+        UIViewController *next = nil;
+        if (controller.presentedViewController && !controller.presentedViewController.isBeingDismissed) {
+            next = controller.presentedViewController;
+        } else if ([controller isKindOfClass:UITabBarController.class]) {
+            next = ((UITabBarController *)controller).selectedViewController;
+        } else if ([controller isKindOfClass:UINavigationController.class]) {
+            next = ((UINavigationController *)controller).visibleViewController;
         }
-        if ([topVC isKindOfClass:[UINavigationController class]]) {
-            topVC = ((UINavigationController*)topVC).visibleViewController;
-        }
-        if (topVC.presentedViewController) {
-            topVC = topVC.presentedViewController;
-        }
-        //如果两者一样，说明循环结束了
-        if ([tempVC isEqual:topVC]) {
-            break;
-        } else {
-        //如果两者不一样，继续循环
-            tempVC = topVC;
-        }
+        if (!next || next == controller) { break; }
+        controller = next;
     }
-    return topVC;
+    return controller;
 }
 
 /// 复制内容到剪切板

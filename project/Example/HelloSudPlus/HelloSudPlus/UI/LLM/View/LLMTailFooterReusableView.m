@@ -69,6 +69,7 @@ typedef NS_ENUM(NSInteger, AiCloneVoiceStateType) {
 @property(nonatomic, strong) SoundRecordOperateView *recordOperateView;
 @property(nonatomic, strong)AiConfigInfoModel *configInfoModel;
 @property(nonatomic, assign)AiCloneVoiceStateType voiceStateType;
+@property(nonatomic, assign) CGFloat lastTagContentWidth;
 
 @end
 
@@ -540,6 +541,44 @@ typedef NS_ENUM(NSInteger, AiCloneVoiceStateType) {
     } fail:nil];
 }
 
+- (CGFloat)tagContentWidth {
+    CGFloat width = CGRectGetWidth(self.colView.bounds) - self.colView.contentInset.left - self.colView.contentInset.right;
+    if (width <= 0) {
+        width = CGRectGetWidth(self.bounds);
+    }
+    // The card has 16-point outer margins and 20-point inner margins on each side.
+    return MAX(17, width - 2 * (16 + 20));
+}
+
+- (void)updateTagViews {
+    RespAiCloneInfoModel *aiCloneInfoModel = UserService.shared.aiCloneInfoModel;
+    CGFloat contentWidth = [self tagContentWidth];
+    self.lastTagContentWidth = contentWidth;
+    NSArray * characterMoreViewList = aiCloneInfoModel.personalityOptions;// @[@"你好",@"可爱",@"我是中国人",@"你好，你是谁呀"];
+    self.characterMoreView.limitLines = self.characterMorBtn.selected ? 0 : 2;
+    self.characterMoreView.defaultSelectedList = self.configInfoModel.personalities;
+    [self.characterMoreView updateTagList:characterMoreViewList contentWidth:contentWidth];
+
+    NSArray * languageStyleMoreViewList = aiCloneInfoModel.languageStyleOptions;// @[@"你好",@"可爱",@"我是中国人",@"你好，你是谁呀"];
+    self.languageStyleMoreView.limitLines = self.styleMorBtn.selected ? 0 : 2;
+    self.languageStyleMoreView.defaultSelectedList = self.configInfoModel.languageStyles;
+    [self.languageStyleMoreView updateTagList:languageStyleMoreViewList contentWidth:contentWidth];
+
+    NSArray * languageDetailStyleMoreViewList = aiCloneInfoModel.languageDetailStyleOptions;// @[@"你好",@"可爱",@"我是中国人",@"你好，你是谁呀"];
+    self.languageDetailStyleMoreView.limitLines = self.storyMorBtn.selected ? 0 : 2;
+    self.languageDetailStyleMoreView.defaultSelectedList = self.configInfoModel.languageDetailStyles;
+    [self.languageDetailStyleMoreView updateTagList:languageDetailStyleMoreViewList contentWidth:contentWidth];
+
+
+}
+
+- (void)layoutSubviews {
+    if (self.lastTagContentWidth != [self tagContentWidth]) {
+        [self updateTagViews];
+    }
+    [super layoutSubviews];
+}
+
 - (void)dtUpdateUI {
     [super dtUpdateUI];
 
@@ -563,23 +602,8 @@ typedef NS_ENUM(NSInteger, AiCloneVoiceStateType) {
 //    self.languageStyleMoreView.text = self.configInfoModel.languageStyle ?: emptyStr;
 //    self.languageDetailStyleMoreView.text = self.configInfoModel.languageDetailStyle ?: emptyStr;
     
-    CGFloat contentWidth = kScreenWidth - 40 - 36;
-    NSArray * characterMoreViewList = aiCloneInfoModel.personalityOptions;// @[@"你好",@"可爱",@"我是中国人",@"你好，你是谁呀"];
-    self.characterMoreView.limitLines = self.characterMorBtn.selected ? 0 : 2;
-    self.characterMoreView.defaultSelectedList = self.configInfoModel.personalities;
-    [self.characterMoreView updateTagList:characterMoreViewList contentWidth:contentWidth];
-    
-    NSArray * languageStyleMoreViewList = aiCloneInfoModel.languageStyleOptions;// @[@"你好",@"可爱",@"我是中国人",@"你好，你是谁呀"];
-    self.languageStyleMoreView.limitLines = self.styleMorBtn.selected ? 0 : 2;
-    self.languageStyleMoreView.defaultSelectedList = self.configInfoModel.languageStyles;
-    [self.languageStyleMoreView updateTagList:languageStyleMoreViewList contentWidth:contentWidth];
-    
-    NSArray * languageDetailStyleMoreViewList = aiCloneInfoModel.languageDetailStyleOptions;// @[@"你好",@"可爱",@"我是中国人",@"你好，你是谁呀"];
-    self.languageDetailStyleMoreView.limitLines = self.storyMorBtn.selected ? 0 : 2;
-    self.languageDetailStyleMoreView.defaultSelectedList = self.configInfoModel.languageDetailStyles;
-    [self.languageDetailStyleMoreView updateTagList:languageDetailStyleMoreViewList contentWidth:contentWidth];
-    
-    
+    [self updateTagViews];
+
     self.switchClone.on = UserService.shared.isAiCloneOpen;
     // 声音可用
     if (aiCloneInfoModel.aiInfo.demoAudioData.length > 0) {
@@ -960,6 +984,10 @@ typedef NS_ENUM(NSInteger, AiCloneVoiceStateType) {
 
 
 - (CGFloat)perferHeight {
+    if (self.lastTagContentWidth != [self tagContentWidth]) {
+        [self updateTagViews];
+    }
+    [self setNeedsLayout];
     [self layoutIfNeeded];
     CGRect rect = self.rootContentView.frame;
     return rect.size.height + rect.origin.y;

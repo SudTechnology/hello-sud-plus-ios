@@ -329,6 +329,7 @@
 - (UIImageView *)previewView {
     if (!_previewView) {
         _previewView = [[UIImageView alloc] init];
+        _previewView.contentMode = UIViewContentModeScaleAspectFill;
         _previewView.image = [UIImage imageNamed:@"home_preview_0"];
         _previewView.clipsToBounds = YES;
         _previewView.userInteractionEnabled = YES;

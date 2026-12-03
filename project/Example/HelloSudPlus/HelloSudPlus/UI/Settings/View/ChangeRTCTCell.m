@@ -52,6 +52,7 @@
     }];
     [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.leading.mas_equalTo(20);
+        make.trailing.lessThanOrEqualTo(self.rightImageView.mas_leading).offset(-12);
         make.width.height.mas_greaterThanOrEqualTo(0);
         make.centerY.equalTo(self.contentView);
     }];

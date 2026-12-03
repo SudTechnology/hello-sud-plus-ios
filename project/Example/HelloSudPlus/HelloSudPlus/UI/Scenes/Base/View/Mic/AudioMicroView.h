@@ -17,7 +17,7 @@ typedef NS_ENUM(NSInteger, MicType) {
 /// 麦位view
 @interface AudioMicroView : BaseView
 @property(nonatomic, strong) SDAnimatedImageView *headerView;
-@property (nonatomic, weak) SudFSMMGDecorator *iSudFSMMG;
+@property (nonatomic, weak) SudFSMMGDecorator *ISUDFSMMG;
 
 @property (nonatomic, assign) CGFloat headWidth;
 @property (nonatomic, assign) MicType micType;

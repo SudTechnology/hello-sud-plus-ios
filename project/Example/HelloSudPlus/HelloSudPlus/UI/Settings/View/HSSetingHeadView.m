@@ -38,8 +38,8 @@
         m.size = sizeArr[i].intValue < 1 ? [NSString stringWithFormat:@"%ldKB", lround(sizeArr[i].floatValue * 1000)] : [NSString stringWithFormat:@"%@MB", sizeArr[i]];
         [self.dataArray addObject:m];
     }
-    UIView *lastNode;
-    CGFloat v_w = kScreenWidth - 36 * 2;
+    UIView *lastNode = nil;
+    HSSetingHeadItemView *lastItem = nil;
     for (int i = 0; i < self.dataArray.count; i++) {
         UIView *node = UIView.new;
         node.backgroundColor = colorArr[i];
@@ -49,9 +49,10 @@
         item.model = self.dataArray[i];
         [self.itemsView addSubview:item];
 
-        CGFloat item_w = v_w * (sizeArr[i].floatValue / sum);
+        CGFloat ratio = sizeArr[i].floatValue / sum;
         [node mas_makeConstraints:^(MASConstraintMaker *make) {
-            make.width.mas_equalTo(item_w < 1 ? 2 : item_w);
+            make.width.equalTo(self.scaleView).multipliedBy(ratio);
+            make.width.greaterThanOrEqualTo(@2).priorityHigh();
             if (lastNode == nil) {
                 make.leading.mas_equalTo(self.scaleView);
             } else {
@@ -59,13 +60,17 @@
             }
             make.top.bottom.mas_equalTo(self.scaleView);
         }];
+        [item mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.leading.trailing.equalTo(self.itemsView);
+            make.top.equalTo(lastItem ? lastItem.mas_bottom : self.itemsView.mas_top);
+            make.height.equalTo(@30);
+        }];
         lastNode = node;
+        lastItem = item;
     }
-    [self.itemsView.subviews dt_mas_distributeSudokuViewsWithFixedItemWidth:kScreenWidth - 36 * 2 fixedItemHeight:30
-                                                           fixedLineSpacing:0 fixedInteritemSpacing:0
-                                                                  warpCount:1
-                                                                 topSpacing:0
-                                                              bottomSpacing:0 leadSpacing:0 tailSpacing:0];
+    [lastItem mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.bottom.equalTo(self.itemsView);
+    }];
 }
 
 - (void)dtAddViews {
@@ -85,6 +90,7 @@
     [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.mas_equalTo(16);
         make.leading.mas_equalTo(20);
+        make.trailing.lessThanOrEqualTo(self.sizeLabel.mas_leading).offset(-8);
         make.size.mas_greaterThanOrEqualTo(CGSizeZero);
     }];
     [self.sizeLabel mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -103,6 +109,7 @@
         make.leading.mas_equalTo(20);
         make.trailing.mas_equalTo(-20);
         make.height.mas_greaterThanOrEqualTo(0);
+        make.bottom.mas_equalTo(-8);
     }];
     [self.hitView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.leading.top.trailing.mas_equalTo(0);
@@ -119,6 +126,7 @@
         _titleLabel.textColor = HEX_COLOR(@"#1A1A1A");
         _titleLabel.font = UIFONT_MEDIUM(16);
         _titleLabel.text = NSString.dt_settings_size_occupied;
+        [_titleLabel setContentCompressionResistancePriority:UILayoutPriorityDefaultHigh - 1 forAxis:UILayoutConstraintAxisHorizontal];
     }
     return _titleLabel;
 }

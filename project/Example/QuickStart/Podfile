@@ -1,5 +1,5 @@
 # Uncomment the next line to define a global platform for your project
-platform :ios, '11.0'
+platform :ios, '15.0'
 #source 'https://github.com/CocoaPods/Specs.git'
 
 inhibit_all_warnings!
@@ -31,22 +31,9 @@ target 'QuickStart' do
   pod 'MarqueeLabel'
   # 日志
   pod 'CocoaLumberjack'
-  
-
-
-  # pro版（支持全部游戏，包体会大一些）最新版本号请参阅：https://github.com/SudTechnology/sud-mgp-ios
-  # Standard version (support all game, package experience larger) the latest version, please refer to: https://github.com/SudTechnology/sud-mgp-ios/blob/main/README_en.md
-#  pod 'SudGIP-pro', '~> 1.6.7'
-#  pod 'SudGIPWrapper-pro'
-
-# 推荐优先使用标准版本
-# 轻量版（支持绝大部分游戏，包体较小）最新版本版本号请参阅：https://github.com/SudTechnology/sud-mgp-ios
-# Lightweight version (does not support some of the games, small inclusions) the latest version of the version number, please refer to: https://github.com/SudTechnology/sud-mgp-ios/blob/main/README_en.md
-pod 'SudGIP', '~>1.6.7'
-pod 'SudGIPWrapper'
-  
-  # pod from local
-#  pod 'SudGIPWrapper', :path => '../../'
+  # 线上 SDK 与本地封装
+  pod 'SUDGI', '3.0.0'
+  pod 'SUDGIWrapper', :path => '../../'
 end
 
 
@@ -57,24 +44,10 @@ post_install do |installer|
 #      config.build_settings['ARCHS'] = 'arm64'
       config.build_settings['ENABLE_BITCODE'] = 'NO'
       # 14.3版本xcode编译问题
-      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 11.0
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '11.0'
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
       end
     end
   end
-  
-  pods_dir = File.join(installer.sandbox.root, 'Pods')
-  # 修复新版 Xcode SDK 中 netinet6/in6.h 私有头文件问题
-  Dir.glob('Pods/**/*.{m,mm}').each do |file|
-    content = File.read(file)
-    if content.include?("#import <netinet6/in6.h>")
-      content.gsub!("#import <netinet6/in6.h>\n", '')
-      File.chmod(0644, file)
-      File.write(file, content)
-      puts "✅ 已修复 #{file} 的 netinet6/in6.h 问题"
-    end
-  end
-
-
 end
 

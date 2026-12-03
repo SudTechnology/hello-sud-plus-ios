@@ -6,12 +6,21 @@
 //
 
 #import "DTUIView+Extension.h"
+#import <Masonry/Masonry.h>
 #import <objc/runtime.h>
 typedef void(^TapBlock)(UITapGestureRecognizer *tap);
 
 @implementation UIView (DTViewExtension)
 
 static char TapTag;
+
+- (MASViewAttribute *)dt_safeAreaLayoutGuideLeading {
+    return [[MASViewAttribute alloc] initWithView:self item:self.safeAreaLayoutGuide layoutAttribute:NSLayoutAttributeLeading];
+}
+
+- (MASViewAttribute *)dt_safeAreaLayoutGuideTrailing {
+    return [[MASViewAttribute alloc] initWithView:self item:self.safeAreaLayoutGuide layoutAttribute:NSLayoutAttributeTrailing];
+}
 
 /// 点击手势
 /// @param clickBlock

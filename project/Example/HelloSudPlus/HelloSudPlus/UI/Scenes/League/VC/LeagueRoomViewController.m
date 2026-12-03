@@ -326,7 +326,7 @@
 }
 
 /// 接管加入游戏
-- (void)onGameMGCommonSelfClickJoinBtn:(nonnull id <ISudFSMStateHandle>)handle model:(MGCommonSelfClickJoinBtn *)model {
+- (void)onGameMGCommonSelfClickJoinBtn:(nonnull id <ISUDFSMStateHandle>)handle model:(MGCommonSelfClickJoinBtn *)model {
     if (![self isCanJoinGame]) {
         DDLogError(@"can not join game");
         return;
@@ -369,12 +369,12 @@
 }
 
 /// 游戏: 游戏状态   MG_COMMON_GAME_STATE
-- (void)onGameMGCommonGameState:(id <ISudFSMStateHandle>)handle model:(MGCommonGameState *)model {
+- (void)onGameMGCommonGameState:(id <ISUDFSMStateHandle>)handle model:(MGCommonGameState *)model {
     DDLogDebug(@"onGameMGCommonGameState：%@", @(model.gameState));
 }
 
 /// 游戏: 游戏结算状态     MG_COMMON_GAME_SETTLE
-- (void)onGameMGCommonGameSettle:(nonnull id <ISudFSMStateHandle>)handle model:(MGCommonGameSettleModel *)model {
+- (void)onGameMGCommonGameSettle:(nonnull id <ISUDFSMStateHandle>)handle model:(MGCommonGameSettleModel *)model {
 
     // 展示游戏结果
     NSMutableArray *playerUserIdList = [[NSMutableArray alloc] init];

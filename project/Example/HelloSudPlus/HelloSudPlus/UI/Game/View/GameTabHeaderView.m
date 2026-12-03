@@ -31,8 +31,7 @@
 
 - (void)dtLayoutViews {
     [self.headerView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.mas_equalTo(7 + kAppSafeTop);
-        make.leading.mas_equalTo(24);
+        make.top.equalTo(self.mas_safeAreaLayoutGuideTop).offset(16);
         make.size.mas_equalTo(CGSizeMake(56, 56));
         make.bottom.mas_equalTo(-10);
     }];
@@ -50,10 +49,16 @@
     [self.walletAddressLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.leading.mas_equalTo(self.headerView.mas_trailing).offset(10);
         make.top.mas_equalTo(self.userNameLabel.mas_bottom).offset(6);
-        make.width.equalTo(@160);
+        make.width.equalTo(@160).priorityHigh();
         make.height.equalTo(@20);
     }];
 
+    [NSLayoutConstraint activateConstraints:@[
+        [self.headerView.leadingAnchor constraintEqualToAnchor:self.safeAreaLayoutGuide.leadingAnchor constant:24],
+        [self.userNameLabel.trailingAnchor constraintLessThanOrEqualToAnchor:self.safeAreaLayoutGuide.trailingAnchor constant:-24],
+        [self.userIdLabel.trailingAnchor constraintLessThanOrEqualToAnchor:self.safeAreaLayoutGuide.trailingAnchor constant:-24],
+        [self.walletAddressLabel.trailingAnchor constraintLessThanOrEqualToAnchor:self.safeAreaLayoutGuide.trailingAnchor constant:-24]
+    ]];
 }
 
 - (void)dtUpdateUI {

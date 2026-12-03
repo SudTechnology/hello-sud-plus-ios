@@ -23,7 +23,13 @@
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.whiteColor;
     
-    self.tabBar.backgroundColor = UIColor.whiteColor;
+    // 白底由系统外观绘制，TabBar 本体保持透明，避免覆盖独立渲染的侧栏按钮。
+    self.tabBar.backgroundColor = UIColor.clearColor;
+    UITabBarAppearance *appearance = [self.tabBar.standardAppearance copy];
+    [appearance configureWithOpaqueBackground];
+    appearance.backgroundColor = UIColor.whiteColor;
+    self.tabBar.standardAppearance = appearance;
+    self.tabBar.scrollEdgeAppearance = appearance;
     [[UITabBarItem appearance] setTitleTextAttributes:@{NSForegroundColorAttributeName:HEX_COLOR(@"#8C8C8C")} forState: UIControlStateNormal];
     [[UITabBarItem appearance] setTitleTextAttributes:@{NSForegroundColorAttributeName:HEX_COLOR(@"#000000")} forState: UIControlStateSelected];
     self.tabBar.tintColor = HEX_COLOR(@"#000000");

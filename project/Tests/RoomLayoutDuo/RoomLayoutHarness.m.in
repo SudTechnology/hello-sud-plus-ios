@@ -1,0 +1,58 @@
+#import "RoomLayoutHarness.h"
+#import "Masonry.h"
+#import "DTUIView+Extension.h"
+
+// Only custom-view rendering is stubbed; both layout methods below come verbatim
+// from BaseSceneViewController.m every time make-project.rb is run.
+@interface UIView (RoomLayoutHarnessRendering)
+- (void)scaleToSmallView;
+- (void)scaleToBigView;
+- (void)showSmallState;
+- (void)showBigState;
+@end
+@implementation UIView (RoomLayoutHarnessRendering)
+- (void)scaleToSmallView {}
+- (void)scaleToBigView {}
+- (void)showSmallState {}
+- (void)showBigState {}
+@end
+
+@interface RoomLayoutHarness ()
+@property(nonatomic, strong, readwrite) UIView *contentView;
+@property(nonatomic, strong, readwrite) UIView *naviView;
+@property(nonatomic, strong, readwrite) UIView *gameMicContentView;
+@property(nonatomic, strong) UIView *bgImageView;
+@property(nonatomic, strong) UIView *sceneView;
+@property(nonatomic, strong) UIView *gameTopShadeNode;
+@property(nonatomic, strong) UIView *operatorView;
+@property(nonatomic, strong) UIView *gameView;
+@property(nonatomic, strong) UIView *interactiveGameView;
+@property(nonatomic, strong) UIView *gameNumLabel;
+@property(nonatomic, strong) UIView *msgBgView;
+@property(nonatomic, strong) UIView *msgTableView;
+@property(nonatomic, strong) UIView *inputView;
+@property(nonatomic, strong) UIView *asrTipLabel;
+@property(nonatomic, strong) UIView *robotView;
+@property(nonatomic, strong) UIView *llmBotView;
+@property(nonatomic, strong) UIView *closeRocketEffectView;
+@property(nonatomic, strong) UIView *flyRocketEffectView;
+@property(nonatomic, strong) UIView *interactiveGameEnterView;
+@property(nonatomic, strong) UIView *giftShowcaseView;
+@end
+@implementation RoomLayoutHarness
+- (void)installRoomViews {
+    NSArray<NSString *> *names = @[@"contentView", @"naviView", @"gameMicContentView", @"bgImageView", @"sceneView", @"gameTopShadeNode", @"operatorView", @"gameView", @"interactiveGameView", @"gameNumLabel", @"msgBgView", @"msgTableView", @"inputView", @"asrTipLabel", @"robotView", @"llmBotView", @"closeRocketEffectView", @"flyRocketEffectView", @"interactiveGameEnterView", @"giftShowcaseView"];
+    for (NSString *name in names) [self setValue:[UIView new] forKey:name];
+    [self.view addSubview:self.contentView];
+    [self.contentView addSubview:self.bgImageView];
+    [self.contentView addSubview:self.gameView];
+    [self.contentView addSubview:self.sceneView];
+    [self.contentView addSubview:self.interactiveGameView];
+    [self.contentView addSubview:self.closeRocketEffectView];
+    [self.contentView addSubview:self.flyRocketEffectView];
+    for (UIView *view in @[self.gameTopShadeNode, self.operatorView, self.gameMicContentView, self.gameNumLabel, self.msgBgView, self.giftShowcaseView, self.robotView, self.llmBotView, self.interactiveGameEnterView, self.asrTipLabel, self.naviView]) [self.sceneView addSubview:view];
+    [self.msgBgView addSubview:self.msgTableView];
+    [self.contentView addSubview:self.inputView];
+}
+/* PRODUCTION_METHODS */
+@end

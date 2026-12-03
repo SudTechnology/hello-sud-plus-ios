@@ -7,10 +7,16 @@
 
 #import "BaseView.h"
 
+@class MASViewAttribute;
+
 NS_ASSUME_NONNULL_BEGIN
 
 /// <#Description#>
 @interface UIView(DTViewExtension)
+
+/// 与 leading/trailing 约束配对的安全区属性，支持 RTL 镜像布局。
+@property(nonatomic, strong, readonly) MASViewAttribute *dt_safeAreaLayoutGuideLeading API_AVAILABLE(ios(11.0));
+@property(nonatomic, strong, readonly) MASViewAttribute *dt_safeAreaLayoutGuideTrailing API_AVAILABLE(ios(11.0));
 
 /* The array of CGColorRef objects defining the color of each gradient
  * stop. Defaults to nil. Animatable. */

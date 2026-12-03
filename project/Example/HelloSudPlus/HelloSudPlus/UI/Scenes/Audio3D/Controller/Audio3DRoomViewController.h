@@ -43,9 +43,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// 最低版本：v1.1.30.xx
 - (void)onGameLoadingProgress:(int)stage retCode:(int)retCode progress:(int)progress;
 /// 点击主播位或老板位通知 MG_CUSTOM_CR_CLICK_SEAT
-- (void)onGameMGCustomCrClickSeat:(nonnull id <ISudFSMStateHandle>)handle model:(MGCustomCrClickSeat *)model;
+- (void)onGameMGCustomCrClickSeat:(nonnull id <ISUDFSMStateHandle>)handle model:(MGCustomCrClickSeat *)model;
 /// 请求房间数据 MG_CUSTOM_CR_ROOM_INIT_DATA
-- (void)onGameMGCustomCrRoomInitData:(nonnull id <ISudFSMStateHandle>)handle model:(MGCustomCrRoomInitData *)model;
+- (void)onGameMGCustomCrRoomInitData:(nonnull id <ISUDFSMStateHandle>)handle model:(MGCustomCrRoomInitData *)model;
 @end
 
 NS_ASSUME_NONNULL_END

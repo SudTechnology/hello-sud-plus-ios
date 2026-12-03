@@ -17,6 +17,7 @@
 @interface AboutViewController () <UITableViewDelegate, UITableViewDataSource>
 @property(nonatomic, strong) UITableView *tableView;
 @property(nonatomic, strong) UIView *contactUsView;
+@property(nonatomic, assign) CGFloat lastFooterLayoutWidth;
 /// 页面数据
 @property(nonatomic, strong) NSArray <NSArray <HSSettingModel *> *> *arrData;
 /// 是否展示更多设置
@@ -30,6 +31,14 @@
     [self configData];
 }
 
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGFloat width = CGRectGetWidth(self.tableView.bounds);
+    if (width > 0 && (self.tableView.tableFooterView != self.contactUsView || ABS(self.lastFooterLayoutWidth - width) > 0.5)) {
+        [self updateTableFooterLayout];
+    }
+}
 
 /// 配置页面数据
 - (void)configData {
@@ -79,11 +88,22 @@
         self.arrData = @[@[gitHubModel, oProtocolModel, userProtocolModel, privacyModel]];
     }
 
-    CGSize size = [self.contactUsView systemLayoutSizeFittingSize:CGSizeMake(kScreenWidth, 10000)];
-    CGRect targetFrame = CGRectMake(0, 0, kScreenWidth, size.height);
-    self.contactUsView.frame = targetFrame;
-    self.tableView.tableFooterView = self.contactUsView;
+    [self updateTableFooterLayout];
     [self.tableView reloadData];
+}
+
+- (void)updateTableFooterLayout {
+    CGFloat width = CGRectGetWidth(self.tableView.bounds);
+    if (width <= 0) { return; }
+    self.lastFooterLayoutWidth = width;
+    CGSize size = [self.contactUsView systemLayoutSizeFittingSize:CGSizeMake(width, UILayoutFittingCompressedSize.height)
+                                 withHorizontalFittingPriority:UILayoutPriorityRequired
+                                       verticalFittingPriority:UILayoutPriorityFittingSizeLevel];
+    CGRect frame = CGRectMake(0, 0, width, ceil(size.height));
+    if (!CGRectEqualToRect(self.contactUsView.frame, frame) || self.tableView.tableFooterView != self.contactUsView) {
+        self.contactUsView.frame = frame;
+        self.tableView.tableFooterView = self.contactUsView;
+    }
 }
 
 - (void)onTap:(id)tap {
@@ -106,7 +126,10 @@
 - (void)dtLayoutViews {
     [super dtLayoutViews];
     [self.tableView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.edges.mas_equalTo(UIEdgeInsetsMake(20, 16, 0, 16));
+        make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(20);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading).offset(16);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing).offset(-16);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
     }];
 }
 
@@ -122,6 +145,7 @@
         _tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
         _tableView.showsHorizontalScrollIndicator = NO;
         _tableView.showsVerticalScrollIndicator = NO;
+        _tableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
 
 
     }
@@ -139,7 +163,6 @@
         usLabel.textAlignment = NSTextAlignmentCenter;
         usLabel.numberOfLines = 0;
         [_contactUsView addSubview:usLabel];
-        usLabel.preferredMaxLayoutWidth = kScreenWidth - 34;
         [usLabel mas_makeConstraints:^(MASConstraintMaker *make) {
             make.leading.mas_equalTo(0);
             make.trailing.equalTo(@0);

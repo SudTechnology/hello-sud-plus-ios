@@ -6,6 +6,7 @@
 //
 
 #import "DTWebViewController.h"
+#import "DTUIView+Extension.h"
 #import <WebKit/WebKit.h>
 
 @interface DTWebViewController ()<WKNavigationDelegate>
@@ -40,7 +41,10 @@
 - (void)dtLayoutViews {
     [super dtLayoutViews];
     [self.webView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.edges.mas_equalTo(UIEdgeInsetsZero);
+        make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
     }];
 }
 
@@ -110,6 +114,7 @@
 //        [wkUController addScriptMessageHandler:weakScriptMessageDelegate  name:@"jsToOcWithPrams"];
 //        config.userContentController = wkUController;
         _webView = [[WKWebView alloc]initWithFrame:CGRectZero configuration:config];
+        _webView.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
     }
     return _webView;
 }

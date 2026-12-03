@@ -26,6 +26,7 @@
 /// 页面数据
 @property(nonatomic, strong) NSArray <NSArray <HSSettingModel *> *> *arrData;
 @property(nonatomic, strong) MyHeaderView *myHeaderView;
+@property(nonatomic, assign) CGFloat lastHeaderLayoutWidth;
 @property(nonatomic, strong) NSArray<SudNFTWalletInfoModel *> *walletList;
 @property(nonatomic, strong) UIView *contactUsView;
 @property(nonatomic, weak) BindWalletStateView *bindWalletStateView;
@@ -65,6 +66,15 @@
     }
  
     [self updateAccountStatus];
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGFloat width = CGRectGetWidth(self.tableView.bounds);
+    if (width > 0 && (self.tableView.tableHeaderView != self.myHeaderView ||
+                      ABS(self.lastHeaderLayoutWidth - width) > 0.5)) {
+        [self reloadHeadView];
+    }
 }
 
 - (void)updateAccountStatus {
@@ -244,18 +254,17 @@
 }
 
 - (void)reloadHeadView {
-    CGFloat w = kScreenWidth - 32;
-
-    CGSize size = [self.myHeaderView systemLayoutSizeFittingSize:CGSizeMake(w, 10000)];
-    CGRect targetFrame = CGRectMake(0, 0, w, size.height);
-    DDLogDebug(@"reloadHeadView size:%@", [NSValue valueWithCGSize:size]);
-    self.myHeaderView.frame = targetFrame;
-    self.tableView.tableHeaderView = self.myHeaderView;
-    [self.myHeaderView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.leading.trailing.top.equalTo(@0);
-        make.width.equalTo(@(w));
-    }];
-
+    CGFloat width = CGRectGetWidth(self.tableView.bounds);
+    if (width <= 0) { return; }
+    self.lastHeaderLayoutWidth = width;
+    CGSize size = [self.myHeaderView systemLayoutSizeFittingSize:CGSizeMake(width, UILayoutFittingCompressedSize.height)
+                                withHorizontalFittingPriority:UILayoutPriorityRequired
+                                      verticalFittingPriority:UILayoutPriorityFittingSizeLevel];
+    CGRect targetFrame = CGRectMake(0, 0, width, ceil(size.height));
+    if (!CGRectEqualToRect(self.myHeaderView.frame, targetFrame) || self.tableView.tableHeaderView != self.myHeaderView) {
+        self.myHeaderView.frame = targetFrame;
+        self.tableView.tableHeaderView = self.myHeaderView;
+    }
 }
 
 - (void)dtAddViews {
@@ -268,7 +277,10 @@
 - (void)dtLayoutViews {
     [super dtLayoutViews];
     [self.tableView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.edges.mas_equalTo(UIEdgeInsetsMake(0, 16, 0, 16));
+        make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading).offset(16);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing).offset(-16);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
     }];
 
     [self reloadHeadView];
@@ -563,6 +575,7 @@
         _tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
         _tableView.showsHorizontalScrollIndicator = NO;
         _tableView.showsVerticalScrollIndicator = NO;
+        _tableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
 
     }
     return _tableView;
@@ -579,10 +592,9 @@
         usLabel.textAlignment = NSTextAlignmentCenter;
         usLabel.numberOfLines = 0;
         [_contactUsView addSubview:usLabel];
-        usLabel.preferredMaxLayoutWidth = kScreenWidth - 34;
         [usLabel mas_makeConstraints:^(MASConstraintMaker *make) {
             make.leading.mas_equalTo(17);
-            make.width.equalTo(@(kScreenWidth - 34));
+            make.trailing.mas_equalTo(-17);
             make.top.mas_equalTo(0);
             make.height.mas_greaterThanOrEqualTo(0);
             make.bottom.mas_equalTo(0);

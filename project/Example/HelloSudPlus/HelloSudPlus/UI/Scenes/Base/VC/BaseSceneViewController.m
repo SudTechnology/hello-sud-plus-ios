@@ -27,6 +27,7 @@
 
 /// 游戏加载主view
 @property(nonatomic, strong) UIView *gameView;
+@property(nonatomic, assign) CGSize lastGameViewSize;
 /// 互动礼物火箭 加载主view
 @property(nonatomic, strong) UIView *interactiveGameView;
 /// 关闭火箭动效
@@ -154,6 +155,29 @@
     self.navigationController.interactivePopGestureRecognizer.delegate = self;
 }
 
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGSize size = self.gameView.bounds.size;
+    CGSize previousSize = self.lastGameViewSize;
+    if (size.width <= 0 || size.height <= 0 || CGSizeEqualToSize(size, previousSize)) {
+        return;
+    }
+    self.lastGameViewSize = size;
+    if (CGSizeEqualToSize(previousSize, CGSizeZero)) {
+        return;
+    }
+
+    UIApplicationState state = UIApplication.sharedApplication.applicationState;
+    NSString *appState = @"foreground-active";
+    if (state == UIApplicationStateBackground) {
+        appState = @"background";
+    } else if (state == UIApplicationStateInactive) {
+        appState = @"foreground-inactive";
+    }
+    DDLogDebug(@"gameView size changed: appState=%@ previousSizePt=%@ sizePt=%@",
+               appState, NSStringFromCGSize(previousSize), NSStringFromCGSize(size));
+}
+
 - (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer {
     return NO;
 }
@@ -181,7 +205,31 @@
     [self.sceneView addSubview:self.interactiveGameEnterView];
     [self.sceneView addSubview:self.asrTipLabel];
     [self.sceneView addSubview:self.naviView];
+#if DEBUG
+    [self addReportExceptionButton];
+#endif
 }
+
+#if DEBUG
+- (void)addReportExceptionButton {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    [button setTitle:@"报告异常" forState:UIControlStateNormal];
+    [button setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    button.titleLabel.font = UIFONT_MEDIUM(12);
+    button.backgroundColor = HEX_COLOR_A(@"#000000", 0.6);
+    button.layer.cornerRadius = 4;
+    [button dt_onClick:^(UIButton *sender) {
+        DDLogDebug(@"报告异常了");
+        [ToastUtil show:@"报告异常了"];
+    }];
+    [self.sceneView addSubview:button];
+    [button mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.trailing.equalTo(self.llmBotView.mas_leading).offset(-8);
+        make.centerY.equalTo(self.robotView);
+        make.size.equalTo(@(CGSizeMake(68, 32)));
+    }];
+}
+#endif
 
 - (void)dtLayoutViews {
     [self.contentView mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -196,17 +244,19 @@
         make.top.bottom.equalTo(@0);
     }];
     [self.gameTopShadeNode mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.top.right.mas_equalTo(self.sceneView);
+        make.leading.top.trailing.mas_equalTo(self.sceneView);
         make.height.mas_equalTo(145);
     }];
     [self.naviView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.leading.trailing.equalTo(self.contentView);
-        make.top.mas_equalTo(kStatusBarHeight);
+        make.leading.equalTo(self.contentView.dt_safeAreaLayoutGuideLeading).offset(8);
+        make.trailing.equalTo(self.contentView.dt_safeAreaLayoutGuideTrailing).offset(-16);
+        make.top.equalTo(self.contentView.mas_safeAreaLayoutGuideTop).offset(16);
         make.height.mas_equalTo(44);
     }];
     [self.operatorView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.leading.trailing.equalTo(self.sceneView);
-        make.bottom.mas_equalTo(-kAppSafeBottom);
+        make.leading.equalTo(self.sceneView.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.sceneView.dt_safeAreaLayoutGuideTrailing);
+        make.bottom.equalTo(self.sceneView.mas_safeAreaLayoutGuideBottom);
         make.height.mas_equalTo(44);
     }];
     
@@ -218,8 +268,8 @@
     }];
     [self.gameMicContentView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.mas_equalTo(self.naviView.mas_bottom).offset(0);
-        make.leading.mas_equalTo(self.contentView);
-        make.width.mas_equalTo(kScreenWidth);
+        make.leading.equalTo(self.contentView.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.contentView.dt_safeAreaLayoutGuideTrailing);
         make.height.mas_equalTo(55);
     }];
     [self.gameNumLabel mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -237,17 +287,18 @@
         make.edges.mas_equalTo(self.msgBgView);
     }];
     [self.inputView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.leading.trailing.mas_equalTo(self.contentView);
+        make.leading.equalTo(self.contentView.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.contentView.dt_safeAreaLayoutGuideTrailing);
         make.bottom.mas_equalTo(80);
     }];
     [self.asrTipLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.trailing.mas_equalTo(-16);
+        make.trailing.equalTo(self.contentView.dt_safeAreaLayoutGuideTrailing).offset(-16);
         make.height.mas_greaterThanOrEqualTo(0);
         make.width.mas_equalTo(230);
         make.bottom.equalTo(self.gameNumLabel);
     }];
     [self.robotView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.trailing.mas_equalTo(-16);
+        make.trailing.equalTo(self.contentView.dt_safeAreaLayoutGuideTrailing).offset(-16);
         make.width.mas_greaterThanOrEqualTo(0);
         make.height.equalTo(@32);
         make.bottom.equalTo(self.operatorView.mas_top).offset(-6);
@@ -258,27 +309,26 @@
         make.height.equalTo(@32);
         make.centerY.equalTo(self.robotView);
     }];
-    CGFloat b = kAppSafeBottom + 50;
     [self.closeRocketEffectView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.trailing.mas_equalTo(-16);
+        make.trailing.equalTo(self.contentView.dt_safeAreaLayoutGuideTrailing).offset(-16);
         make.width.height.mas_greaterThanOrEqualTo(0);
-        make.bottom.equalTo(@(-b));
+        make.bottom.equalTo(self.contentView.mas_safeAreaLayoutGuideBottom).offset(-50);
     }];
     
     [self.flyRocketEffectView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.trailing.mas_equalTo(-16);
+        make.trailing.equalTo(self.contentView.dt_safeAreaLayoutGuideTrailing).offset(-16);
         make.width.height.mas_greaterThanOrEqualTo(0);
         make.bottom.equalTo(self.closeRocketEffectView.mas_top).offset(-30);
     }];
     
     [self.interactiveGameEnterView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.trailing.mas_equalTo(-16);
+        make.trailing.equalTo(self.contentView.dt_safeAreaLayoutGuideTrailing).offset(-16);
         make.width.height.greaterThanOrEqualTo(@80);
         make.bottom.equalTo(self.robotView.mas_top).offset(-20);
     }];
     [self.giftShowcaseView dt_cornerRadius:8];
     [self.giftShowcaseView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.trailing.mas_equalTo(-8);
+        make.trailing.equalTo(self.contentView.dt_safeAreaLayoutGuideTrailing).offset(-8);
         make.width.mas_greaterThanOrEqualTo(174);
         make.height.mas_greaterThanOrEqualTo(171);
         make.bottom.equalTo(self.operatorView.mas_top).offset(0);
@@ -777,7 +827,7 @@
         [UIView animateWithDuration:0.35 animations:^{
             [self.gameMicContentView mas_remakeConstraints:^(MASConstraintMaker *make) {
                 make.top.mas_equalTo(self.naviView.mas_bottom).offset(31);
-                make.trailing.mas_equalTo(self.contentView);
+                make.trailing.equalTo(self.contentView.dt_safeAreaLayoutGuideTrailing);
                 make.width.mas_equalTo(115);
                 make.height.mas_equalTo(24);
             }];
@@ -792,8 +842,8 @@
         [UIView animateWithDuration:0.35 animations:^{
             [self.gameMicContentView mas_remakeConstraints:^(MASConstraintMaker *make) {
                 make.top.mas_equalTo(self.naviView.mas_bottom).offset(0);
-                make.trailing.mas_equalTo(self.contentView);
-                make.width.mas_equalTo(kScreenWidth);
+                make.leading.equalTo(self.contentView.dt_safeAreaLayoutGuideLeading);
+                make.trailing.equalTo(self.contentView.dt_safeAreaLayoutGuideTrailing);
                 make.height.mas_equalTo(55);
             }];
             [self.gameMicContentView scaleToBigView];
@@ -2340,7 +2390,7 @@
     return _gameManager;
 }
 
-- (void)onGameMGCommonGameState:(id <ISudFSMStateHandle>)handle model:(MGCommonGameState *)model {
+- (void)onGameMGCommonGameState:(id <ISUDFSMStateHandle>)handle model:(MGCommonGameState *)model {
     
 }
 

@@ -1,9 +1,20 @@
 [English](README_en.md)
 
-# SwiftDemo of SudMGP
+# SwiftDemo of SUDGI
 
-- 第一步：打开 `QuickStartSwiftDemo.xcworkspace`，选择 `QuickStartSwiftDemo` scheme 运行。Xcode 会通过 Swift Package Manager 解析 `SudGIPWrapper` 1.6.6 和 `SnapKit` 5.7.1。Wrapper 会自动引入 `SudGIP` 1.6.10 和 `MJExtension`。
-  在自己的工程中，可通过 **File > Add Package Dependencies…** 添加 `https://github.com/SudTechnology/SudMGPWrapper.git`，选择 **Exact Version** 1.6.6，并将 `SudGIPWrapper` 产品添加到 App target。
+- 第一步，使用 Xcode 打开 `QuickStartSwiftDemo.xcodeproj`，等待 Swift Package Manager 解析依赖。
+
+  工程通过本仓库 `project/Package.swift` 接入本地 `SUDGIWrapper`。SDK 使用官方线上包 `https://github.com/SUD-GLOBAL/sud-gi-ios.git`，固定版本 `3.0.0`，选择 `SUDGI` 产品。配套的 `SUDCoreKit`、`SUDReport` 和音频库由官方包自动引入。`MJExtension 3.4.2` 和 `SnapKit 5.7.1` 使用各自的 GitHub Swift Package。
+
+  官方包的添加方式见 [OpenPaaS 集成指引](https://github.com/SudTechnology/Hello-SUD-OpenPaaS-iOS#swift-package-manager)。
+
+  命令行可以在本目录解析依赖并执行无签名构建。
+
+  ```sh
+  xcodebuild -resolvePackageDependencies -project QuickStartSwiftDemo.xcodeproj -scheme QuickStartSwiftDemo
+  xcodebuild -project QuickStartSwiftDemo.xcodeproj -scheme QuickStartSwiftDemo \
+    -configuration Debug -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+  ```
 
 - 第二步：复制可复用代码文件到项目中 SudGameHelper
 - 第三步：创建项目桥接文件 xxxx-Bridging-Header.h 并在里面引入游戏操作头文件
@@ -40,7 +51,7 @@
        // Current user id
        sudGameConfigModel.userId = self.userId
 
-       self.sudGameManager.loadGame(sudGameConfigModel)
+       self.sudGameManager.loadGame(sudGameConfigModel, success: nil, fail: nil)
    }
 
    /// Destroy game

@@ -12,7 +12,7 @@
 @implementation Audio3dRoomSceneGameEventHandler
 
 /// 请求房间数据 MG_CUSTOM_CR_ROOM_INIT_DATA
-- (void)onGameMGCustomCrRoomInitData:(nonnull id <ISudFSMStateHandle>)handle model:(MGCustomCrRoomInitData *)model {
+- (void)onGameMGCustomCrRoomInitData:(nonnull id <ISUDFSMStateHandle>)handle model:(MGCustomCrRoomInitData *)model {
     if( [self.vc isKindOfClass:Audio3DRoomViewController.class]) {
         Audio3DRoomViewController *vc = (Audio3DRoomViewController *)self.vc;
         [vc onGameMGCustomCrRoomInitData:handle model:model];
@@ -20,7 +20,7 @@
 }
 
 /// 点击主播位或老板位通知 MG_CUSTOM_CR_CLICK_SEAT
-- (void)onGameMGCustomCrClickSeat:(nonnull id <ISudFSMStateHandle>)handle model:(MGCustomCrClickSeat *)model {
+- (void)onGameMGCustomCrClickSeat:(nonnull id <ISUDFSMStateHandle>)handle model:(MGCustomCrClickSeat *)model {
     if( [self.vc isKindOfClass:Audio3DRoomViewController.class]) {
         Audio3DRoomViewController *vc = (Audio3DRoomViewController *)self.vc;
         [vc onGameMGCustomCrClickSeat:handle model:model];

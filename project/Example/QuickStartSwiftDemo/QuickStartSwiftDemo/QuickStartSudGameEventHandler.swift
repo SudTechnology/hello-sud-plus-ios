@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SudGIPWrapper
 
 
 class QuickStartSudGameEventHandler: SudGameBaseEventHandler { // Replace SomeBaseClass with the actual superclass if needed
@@ -133,7 +132,7 @@ class QuickStartSudGameEventHandler: SudGameBaseEventHandler { // Replace SomeBa
     // MARK: - Game-related Event Status Callbacks
 
     // Handle join game button event
-    override func onGameMGCommonSelfClickJoinBtn(_ handle: ISudFSMStateHandle, model: MGCommonSelfClickJoinBtn) {
+    override func onGameMGCommonSelfClickJoinBtn(_ handle: ISUDFSMStateHandle, model: MGCommonSelfClickJoinBtn) {
         // Handle the event of the 'Join Game' button from the game screen
         // Execute the application's own logic and notify the game to add the current user
 //        self.sudFSTAPPDecorator.notifyAppComonSelf(inV2: true, seatIndex: -1, isSeatRandom: true, teamId: 0)

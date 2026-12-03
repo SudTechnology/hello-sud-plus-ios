@@ -9,6 +9,7 @@
 #import "EnterRoomModel.h"
 
 @interface AudioRoomViewController ()
+@property(nonatomic, assign) BOOL audioMicLandscapeLayout;
 @end
 
 @implementation AudioRoomViewController
@@ -38,11 +39,36 @@
 
 - (void)dtLayoutViews {
     [super dtLayoutViews];
+    self.audioMicLandscapeLayout = CGRectGetWidth(self.view.bounds) > CGRectGetHeight(self.view.bounds);
     [self.audioMicContentView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.mas_equalTo(self.naviView.mas_bottom).offset(20);
-        make.leading.trailing.mas_equalTo(self.view);
+        make.top.mas_equalTo(self.naviView.mas_bottom).offset(self.audioMicLandscapeLayout ? 16 : 20);
+        make.leading.equalTo(self.sceneView.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.sceneView.dt_safeAreaLayoutGuideTrailing);
         make.height.mas_greaterThanOrEqualTo(0);
     }];
+    [self updateAudioMicLayoutForCurrentBounds];
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    [self updateAudioMicLayoutForCurrentBounds];
+}
+
+- (void)updateAudioMicLayoutForCurrentBounds {
+    CGSize size = self.view.bounds.size;
+    BOOL landscape = size.width > size.height;
+    if (self.audioMicLandscapeLayout != landscape) {
+        self.audioMicLandscapeLayout = landscape;
+        [self.audioMicContentView mas_updateConstraints:^(MASConstraintMaker *make) {
+            make.top.equalTo(self.naviView.mas_bottom).offset(landscape ? 16 : 20);
+        }];
+        if ([self isShowAudioContent]) {
+            [self.msgBgView mas_updateConstraints:^(MASConstraintMaker *make) {
+                make.bottom.equalTo(self.operatorView.mas_top).offset(landscape ? -4 : -20);
+            }];
+        }
+    }
+    [self.audioMicContentView updateLayoutForContainerSize:size safeAreaInsets:self.sceneView.safeAreaInsets];
 }
 
 - (void)dtConfigEvents {
@@ -87,8 +113,9 @@
         }
         [self.msgBgView mas_remakeConstraints:^(MASConstraintMaker *make) {
             make.top.mas_equalTo(self.audioMicContentView.mas_bottom);
-            make.leading.trailing.mas_equalTo(self.view);
-            make.bottom.mas_equalTo(self.operatorView.mas_top).offset(-20);
+            make.leading.equalTo(self.sceneView.dt_safeAreaLayoutGuideLeading);
+            make.trailing.equalTo(self.sceneView.dt_safeAreaLayoutGuideTrailing);
+            make.bottom.mas_equalTo(self.operatorView.mas_top).offset(self.audioMicLandscapeLayout ? -4 : -20);
             make.height.mas_greaterThanOrEqualTo(0);
         }];
     } else {
@@ -140,7 +167,7 @@
 
 - (void)hanldeInitSudFSMMG {
     [super hanldeInitSudFSMMG];
-    self.audioMicContentView.iSudFSMMG = self.gameEventHandler.sudFSMMGDecorator;
+    self.audioMicContentView.ISUDFSMMG = self.gameEventHandler.sudFSMMGDecorator;
 }
 
 @end

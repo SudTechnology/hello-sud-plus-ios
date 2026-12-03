@@ -15,6 +15,8 @@
 
 @interface HSSettingViewController () <UITableViewDelegate, UITableViewDataSource>
 @property(nonatomic, strong) UITableView *tableView;
+@property(nonatomic, strong) HSSetingHeadView *settingsHeaderView;
+@property(nonatomic, assign) CGFloat lastHeaderLayoutWidth;
 @property(nonatomic, strong) UIView *contactUsView;
 /// 页面数据
 @property(nonatomic, strong) NSArray <NSArray <HSSettingModel *> *> *arrData;
@@ -31,6 +33,15 @@
     [self configData];
 }
 
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGFloat width = CGRectGetWidth(self.tableView.bounds);
+    if (width > 0 && self.settingsHeaderView &&
+        (self.tableView.tableHeaderView != self.settingsHeaderView || ABS(self.lastHeaderLayoutWidth - width) > 0.5)) {
+        [self updateTableHeaderLayout];
+    }
+}
 
 /// 配置页面数据
 - (void)configData {
@@ -74,25 +85,31 @@
         self.arrData = @[@[verModel], @[languageModel]];
     }
 
-    WeakSelf
-    HSSetingHeadView *header = HSSetingHeadView.new;
-    header.tapCallback = ^{
-        weakSelf.showMoreSetting = YES;
-        [weakSelf configData];
-    };
-    header.frame = CGRectMake(0, 0, kScreenWidth, 217);
-    [header dtUpdateUI];
-    self.tableView.tableHeaderView = header;
-    [header mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.leading.top.trailing.mas_equalTo(0);
-        make.height.mas_equalTo(217);
-        make.width.mas_equalTo(kScreenWidth - 32);
-    }];
-//    CGSize size = [self.contactUsView systemLayoutSizeFittingSize:CGSizeMake(kScreenWidth, 10000)];
-//    CGRect targetFrame = CGRectMake(0, 0, kScreenWidth, size.height);
-//    self.contactUsView.frame = targetFrame;
-//    self.tableView.tableFooterView = self.contactUsView;
+    if (!self.settingsHeaderView) {
+        self.settingsHeaderView = HSSetingHeadView.new;
+        WeakSelf
+        self.settingsHeaderView.tapCallback = ^{
+            weakSelf.showMoreSetting = YES;
+            [weakSelf configData];
+        };
+    }
+    [self.settingsHeaderView dtUpdateUI];
+    [self updateTableHeaderLayout];
     [self.tableView reloadData];
+}
+
+- (void)updateTableHeaderLayout {
+    CGFloat width = CGRectGetWidth(self.tableView.bounds);
+    if (width <= 0 || !self.settingsHeaderView) { return; }
+    self.lastHeaderLayoutWidth = width;
+    CGSize size = [self.settingsHeaderView systemLayoutSizeFittingSize:CGSizeMake(width, UILayoutFittingCompressedSize.height)
+                                       withHorizontalFittingPriority:UILayoutPriorityRequired
+                                             verticalFittingPriority:UILayoutPriorityFittingSizeLevel];
+    CGRect frame = CGRectMake(0, 0, width, ceil(size.height));
+    if (!CGRectEqualToRect(self.settingsHeaderView.frame, frame) || self.tableView.tableHeaderView != self.settingsHeaderView) {
+        self.settingsHeaderView.frame = frame;
+        self.tableView.tableHeaderView = self.settingsHeaderView;
+    }
 }
 
 - (void)dtAddViews {
@@ -105,7 +122,10 @@
 - (void)dtLayoutViews {
     [super dtLayoutViews];
     [self.tableView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.edges.mas_equalTo(UIEdgeInsetsMake(20, 16, 0, 16));
+        make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(20);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading).offset(16);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing).offset(-16);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
     }];
 }
 
@@ -121,6 +141,7 @@
         _tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
         _tableView.showsHorizontalScrollIndicator = NO;
         _tableView.showsVerticalScrollIndicator = NO;
+        _tableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
         
 
     }
@@ -138,9 +159,9 @@
         usLabel.textAlignment = NSTextAlignmentCenter;
         usLabel.numberOfLines = 0;
         [_contactUsView addSubview:usLabel];
-        usLabel.preferredMaxLayoutWidth = kScreenWidth - 34;
         [usLabel mas_makeConstraints:^(MASConstraintMaker *make) {
             make.leading.mas_equalTo(17);
+            make.trailing.mas_equalTo(-17);
             make.top.mas_equalTo(0);
             make.width.height.mas_greaterThanOrEqualTo(0);
             make.bottom.mas_equalTo(0);

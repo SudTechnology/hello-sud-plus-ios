@@ -322,7 +322,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// 创建游戏事件处理模块
 - (BaseSceneGameEventHandler *)createGameEventHandler;
 
-- (void)onGameMGCommonGameState:(id <ISudFSMStateHandle>)handle model:(MGCommonGameState *)model;
+- (void)onGameMGCommonGameState:(id <ISUDFSMStateHandle>)handle model:(MGCommonGameState *)model;
 
 // 处理AI消息
 - (void)handleGameAiModelMeassage:(MgCommonAiModelMessageModel *)model;

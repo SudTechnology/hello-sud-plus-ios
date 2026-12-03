@@ -33,10 +33,13 @@
         make.edges.equalTo(self);
     }];
     [self.contentView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.mas_equalTo(_hsWidth);
+        make.width.mas_equalTo(_hsWidth).priorityHigh();
+        make.leading.greaterThanOrEqualTo(self.dt_safeAreaLayoutGuideLeading).offset(20);
+        make.trailing.lessThanOrEqualTo(self.dt_safeAreaLayoutGuideTrailing).offset(-20);
         make.height.mas_greaterThanOrEqualTo(0);
-        make.center.mas_equalTo(self);
+        make.centerY.mas_equalTo(self);
     }];
+    [self.contentView.centerXAnchor constraintEqualToAnchor:self.safeAreaLayoutGuide.centerXAnchor].active = YES;
     [self.customView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.edges.mas_equalTo(self.contentView);
     }];

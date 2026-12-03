@@ -34,7 +34,7 @@
   <details>
   <summary>详细描述</summary>
 
-      1.参考SudGIP文档、SudGIPWrapper、QuickStart、HelloSud体验Demo（展示多场景，Custom自定义场景）；
+      1.参考SUDGI文档、SUDGIWrapper、QuickStart、HelloSud体验Demo（展示多场景，Custom自定义场景）；
       2.专注于APP UI交互、功能是否支持、如何实现
       比如：
       调整游戏View大小、位置；
@@ -50,38 +50,19 @@
 
 # 三分钟集成代码
 
-- 第一步：导入模块 SudGIPSDK、SudGIPWrapper
+- 第一步，导入 SUDGI 和 SUDGIWrapper。
 
-  <details>
-    <summary>cocoapods方式导入，推荐使用该方式导入</summary>
-
-      1.APP主工程Podfile文件中，添加 SudGIPWrapper 依赖;
-
-  [Cocoapods 最新集成版本](https://github.com/SudTechnology/sud-mgp-ios)
+  SDK 使用 CocoaPods 线上版本 `SUDGI 3.0.0`，最低支持 iOS 15。`SUDGIWrapper` 暂时使用本仓库的本地封装，其 Pod 路径相对于当前示例的 Podfile。
 
   ```ruby
-  pod 'SudGIPWrapper', '~> x.x.x'
-
+  platform :ios, '15.0'
+  pod 'SUDGI', '3.0.0'
+  pod 'SUDGIWrapper', :path => '../../'
   ```
 
-      3. 执行pod install，将SudGIP SDK、SudGIPWrapper模块依赖进工程中
+  在示例目录执行 `pod install`，然后打开 `QuickStart.xcworkspace`。`SUDCoreKit` 和 `SUDReport` 由 SUDGI 自动依赖。
 
-  </details>
   <details>
-  <summary>本地pod方式导入</summary>
-
-      1.将QuickStart同级目录下的SudGIPSDK、SudGIPWrapper两个目录所有文件及SudGIPWrapper.podspec文件拷贝到目标工程Podfile所在的目录下
-      2.APP主工程Podfile文件中，添加 SudGIPWrapper 依赖;
-
-  ```ruby
-  pod 'SudGIPWrapper', :path => '../../'
-  ```
-
-      3. 执行pod install，将SudGIP SDK、SudGIPWrapper模块依赖进工程中
-
-  </details>
-  <details>
-
   <summary>ASR识别支持（可选 v1.6.0.1及后续版本支持）</summary>
 
       1.APP主工程Podfile文件中，添加 ASR语音识别库 依赖;
@@ -260,15 +241,15 @@
   /// 加载游戏
   /// Load game
   - (void)loadGame:(int64_t)gameId {
-      // 配置加载SudGIP必须参数
-      // Set the required parameters for loading SudGIP
+      // 配置加载SUDGI必须参数
+      // Set the required parameters for loading SUDGI
       SudGameLoadConfigModel *sudGameConfigModel = [[SudGameLoadConfigModel alloc] init];
       // 申请的应用ID
       // Application ID
-      sudGameConfigModel.appId = SudGIP_APP_ID;
+      sudGameConfigModel.appId = SUDGI_APP_ID;
       // 申请的应用key
       // Application key
-      sudGameConfigModel.appKey = SudGIP_APP_KEY;
+      sudGameConfigModel.appKey = SUDGI_APP_KEY;
       // 是否测试环境，测试时为YES, 发布上线设置为NO
       // Set to YES during the test and NO when publishing online
       sudGameConfigModel.isTestEnv = SUD_GAME_TEST_ENV;
@@ -312,28 +293,28 @@
 
 ![QuickStartArch.png](doc/QuickStartArch.png)
 
-# 1. SudGIP SDK
+# 1. SUDGI SDK
 
-### 1.1 SudGIP Client SDK
+### 1.1 SUDGI Client SDK
 
-- [下载 SudGIP-Android-v1.1.52.554.zip](https://github.com/SudTechnology/sud-mgp-android/releases)
-- [下载 SudGIP-iOS-v1.1.52.527.zip](https://github.com/SudTechnology/sud-mgp-ios/releases)
+- [下载 SUDGI-Android-v1.1.52.554.zip](https://github.com/SudTechnology/sud-mgp-android/releases)
+- [下载 SUDGI-iOS-v1.1.52.527.zip](https://github.com/SudTechnology/sud-mgp-ios/releases)
 
 ### 1.2 接入文档
 
 - [接入文档](https://docs.sud.tech/zh-CN/app/Client/API/)
 - [FAQ](https://docs.sud.tech/zh-CN/app/Client/FAQ/)
 
-# 2. SudGIPWrapper
+# 2. SUDGIWrapper
 
-- `SudGIPWrapper封装SudGIP，简化App和游戏相互调用接口`；
-- `SudGIPWrapper长期维护和保持更新`；
-- `推荐APP接入方使用SudGIPWrapper`；
-- `SudGIPAPPState`、`SudGIPMGState`、`SudFSMMGListener`、`SudFSMMGDecorator`、`SudFSTAPPDecorator核心类`；
+- `SUDGIWrapper封装SUDGI，简化App和游戏相互调用接口`；
+- `SUDGIWrapper长期维护和保持更新`；
+- `推荐APP接入方使用SUDGIWrapper`；
+- `SUDGIAPPState`、`SUDGIMGState`、`SudFSMMGListener`、`SudFSMMGDecorator`、`SudFSTAPPDecorator核心类`；
 
 ### 2.1 App 状态和游戏状态
 
-- `SudGIPAPPState` 封装 [App 通用状态](https://docs.sud.tech/zh-CN/app/Client/APPFST/CommonState.html) ；
+- `SUDGIAPPState` 封装 [App 通用状态](https://docs.sud.tech/zh-CN/app/Client/APPFST/CommonState.html) ；
 - `SudFSTAPPDecorator` 封装 [ISudFSTAPP](https://docs.sud.tech/zh-CN/app/Client/API/ISudFSTAPP.html) 两类接口，[notifyStateChange](https://docs.sud.tech/zh-CN/app/Client/APPFST/CommonState.html) 、 foo；
 - `SudFSTAPPDecorator` 负责把每一个 App 通用状态封装成接口；
     <details>
@@ -345,7 +326,7 @@
 
   @property (nonatomic, strong) id<ISudFSTAPP> iSudFSTAPP;
 
-  /// setI SudFSTAPP = [SudGIP loadMG:userId roomId:roomId code:code mgId:mgId language:language fsmMG:self.sudFSMMGDecorator rootView:rootView];
+  /// setI SudFSTAPP = [SUDGI loadMG:userId roomId:roomId code:code mgId:mgId language:language fsmMG:self.sudFSMMGDecorator rootView:rootView];
   - (void)setISudFSTAPP:(id<ISudFSTAPP>)iSudFSTAPP;
   ...
 
@@ -369,7 +350,7 @@
 
 ### 2.2 游戏调用 App
 
-- `SudGIPMGState` 封装 [通用状态-游戏](https://docs.sud.tech/zh-CN/app/Client/MGFSM/CommonStateGame.html) 和 [通用状态-玩家](https://docs.sud.tech/zh-CN/app/Client/MGFSM/CommonStatePlayer.html) ；
+- `SUDGIMGState` 封装 [通用状态-游戏](https://docs.sud.tech/zh-CN/app/Client/MGFSM/CommonStateGame.html) 和 [通用状态-玩家](https://docs.sud.tech/zh-CN/app/Client/MGFSM/CommonStatePlayer.html) ；
 - `SudFSMMGListener` 封装[ISudFSMMG](https://docs.sud.tech/zh-CN/app/Client/API/ISudFSMMG.html) 三类回调函数，onGameStateChange、onPlayerStateChange、onFoo；
 - `SudFSMMGListener` 负责把游戏每一个状态封装成单独的回调函数；
     <details>
@@ -481,9 +462,9 @@
 # 3. QuickStart
 
 - 3.1 请使用 QuickStart 项目运行；
-- 3.2 QuickStart 使用 SudGIPWrapper、SudGIPSDK 实现快速接入游戏；
+- 3.2 QuickStart 使用 SUDGIWrapper、SUDGI 实现快速接入游戏；
 - 3.3 快速接入文档：[StartUp-Android](https://docs.sud.tech/zh-CN/app/Client/StartUp-Android.html) 和 [StartUp-iOS](https://docs.sud.tech/zh-CN/app/Client/StartUp-iOS.html)
-- 3.4 `QuickStartViewController(Game)`游戏部分相关调用逻辑：负责 login(App getCode) --> SudGIP.initSDK --> SudGIP.loadMG
+- 3.4 `QuickStartViewController(Game)`游戏部分相关调用逻辑：负责 login(App getCode) --> SUDGI.initSDK --> SUDGI.loadMG
 - 3.5 `QuickStartViewController`展示游戏房相关 UI 展示
 - 3.6 `QuickStart 服务端`[hello-sud-java](https://github.com/SudTechnology/hello-sud-java) ，login(App getCode 获取短期令牌 code) ，`如果访问不了，请联系SUD添加，github账号`
 
@@ -497,6 +478,6 @@
 ![Android](doc/hello_sudplus_android.png)
 ![iPhone](doc/hello_sudplus_iphone.png)
 
-# 5. 接入方客户端和 SudGIP SDK 调用时序图
+# 5. 接入方客户端和 SUDGI SDK 调用时序图
 
-![AppCallSudGIPSeqDiag.png](doc/AppCallSudMGPSeqDiag.png)
+![AppCallSUDGISeqDiag.png](doc/AppCallSUDGISeqDiag.png)

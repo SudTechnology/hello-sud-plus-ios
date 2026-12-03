@@ -21,7 +21,7 @@
 }
 
 - (void)hanldeInitSudFSMMG {
-    self.gameMicContentView.iSudFSMMG = self.gameEventHandler.sudFSMMGDecorator;
+    self.gameMicContentView.ISUDFSMMG = self.gameEventHandler.sudFSMMGDecorator;
 }
 
 
@@ -49,16 +49,16 @@
     }
     BOOL isTest = false;
 #if DEBUG
-    [ISudAPPD e:HsAppPreferences.shared.gameEnvType];
-    [ISudAPPD d];
+    [ISUDAPPD e:HsAppPreferences.shared.gameEnvType];
+    [ISUDAPPD d];
     if (HsAppPreferences.shared.gameEnvType != HsGameEnvTypePro) {
         isTest = YES;
     }
 #endif
     // 控制SDK游戏加载背景
     BOOL isShowSDKLoadingBackground = [self showSudMGPLoadingGameBackground];
-    [[SudGIP getCfg] setShowLoadingGameBg:isShowSDKLoadingBackground];
-    [[SudGIP getCfg] setShowCustomLoading:self.showCustomLoadingView];
+    [[SUDGI getCfg] setShowLoadingGameBg:isShowSDKLoadingBackground];
+    [[SUDGI getCfg] setShowCustomLoading:self.showCustomLoadingView];
 
     SudGameLoadConfigModel *configModel = SudGameLoadConfigModel.new;
     configModel.appId = appID;

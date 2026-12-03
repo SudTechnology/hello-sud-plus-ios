@@ -7,7 +7,7 @@
 //
 
 #import <Foundation/Foundation.h>
-#import "SudGIPWrapper.h"
+#import "SUDGIWrapper.h"
 
 typedef void(^SudGmSuccessVoidBlock)(void);
 typedef void(^SudGmSuccessStringBlock)(NSString *_Nonnull code);
@@ -86,6 +86,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// 获取游戏View信息,默认返回全屏，应用根据自身需要覆写并返回视图信息(注意：此回调返回真实屏幕视图点距离即可，不需要使用计算scale值去算，内部会自行换算)
 /// The  `onGetGameViewInfo`  method is a method that returns the game view information. The method takes no parameters and returns a  `GameViewInfoModel`  object. The  `GameViewInfoModel`  object contains the information about the game view, such as the size, position, and visibility of the game view. The application can use this information to display the game view.
+/// 此宿主回调返回当前游戏容器中的 point 值，基类再按所在屏幕的 scale 换算为 px。
 - (nonnull GameViewInfoModel *)onGetGameViewInfo;
 @end
 

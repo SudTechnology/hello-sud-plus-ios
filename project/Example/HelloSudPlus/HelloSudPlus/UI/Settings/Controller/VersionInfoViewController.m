@@ -32,7 +32,7 @@
     
     VersionInfoModel *m1 = [VersionInfoModel new];
     m1.title = @"SudMGP SDK";
-    m1.subTitle = [NSString stringWithFormat:@"V%@", [SudGIP getVersion]];
+    m1.subTitle = [NSString stringWithFormat:@"V%@", [SUDGI getVersion]];
     
 //    VersionInfoModel *m2 = [VersionInfoModel new];
 //    m2.title = @"Zego SDK";
@@ -56,7 +56,10 @@
 - (void)dtLayoutViews {
     [super dtLayoutViews];
     [self.tableView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.edges.mas_equalTo(UIEdgeInsetsMake(20, 16, 0, 16));
+        make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(20);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading).offset(16);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing).offset(-16);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
     }];
 }
 
@@ -69,6 +72,7 @@
         _tableView.dataSource = self;
         _tableView.backgroundColor = HEX_COLOR(@"#F5F6FB");
         _tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
+        _tableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
         
     }
     return _tableView;

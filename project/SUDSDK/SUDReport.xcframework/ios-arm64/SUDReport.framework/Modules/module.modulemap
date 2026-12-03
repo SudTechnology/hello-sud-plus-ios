@@ -1,0 +1,17 @@
+framework module SUDReport {
+  umbrella header "SUDReport.h"
+  export *
+
+  explicit module SUDReportInternal {
+    header "SUDReportInternal.h"
+    export *
+  }
+  explicit module SUDReportContext {
+    header "SUDReportContext.h"
+    export *
+  }
+  explicit module SUDReportContextRegistry {
+    header "SUDReportContextRegistry.h"
+    export *
+  }
+}

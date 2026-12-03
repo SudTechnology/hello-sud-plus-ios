@@ -35,6 +35,7 @@
     }];
     [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.leading.mas_equalTo(self.tagView.mas_trailing).offset(4);
+        make.trailing.lessThanOrEqualTo(self.sizeLabel.mas_leading).offset(-8);
         make.centerY.mas_equalTo(self);
         make.size.mas_greaterThanOrEqualTo(CGSizeZero);
     }];
@@ -59,6 +60,7 @@
         _titleLabel.textColor = HEX_COLOR(@"#1A1A1A");
         _titleLabel.font = UIFONT_REGULAR(12);
         _titleLabel.text = @"SudMGP";
+        [_titleLabel setContentCompressionResistancePriority:UILayoutPriorityDefaultHigh - 1 forAxis:UILayoutConstraintAxisHorizontal];
     }
     return _titleLabel;
 }

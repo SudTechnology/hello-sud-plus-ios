@@ -40,10 +40,14 @@
     if ( !self.textView.isFirstResponder )  return;
     
     CGRect endRect = [[notification.userInfo objectForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue];
-    CGFloat offY = kScreenHeight - endRect.origin.y;
-    if (@available(iOS 11.0, *)) {
-        offY = MAX(offY, kAppSafeBottom);
+    UIView *container = self.superview;
+    if (!container || !container.window) { return; }
+    CGRect keyboardRect = [container convertRect:endRect fromCoordinateSpace:container.window.screen.coordinateSpace];
+    CGFloat offY = 0;
+    if (CGRectIntersectsRect(container.bounds, keyboardRect)) {
+        offY = MAX(0, CGRectGetMaxY(container.bounds) - CGRectGetMinY(keyboardRect));
     }
+    offY = MAX(offY, container.safeAreaInsets.bottom);
     NSTimeInterval duration = [[notification.userInfo objectForKey:UIKeyboardAnimationDurationUserInfoKey] doubleValue];
     UIViewAnimationCurve animationCurve = [notification.userInfo[UIKeyboardAnimationCurveUserInfoKey] integerValue];
     CGFloat animationCurveOption = (animationCurve << 16);

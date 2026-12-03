@@ -289,9 +289,9 @@
         return;
     }
     if (kAudioRoomService.sceneType == SceneTypeOrder && self.micType == HSAudioMic) {
-        if ([self.iSudFSMMG isPlayerInGame:self.model.user.userID]) {
+        if ([self.ISUDFSMMG isPlayerInGame:self.model.user.userID]) {
             /// 点单场景下的 游戏中
-            DDLogDebug(@"is game playing:%@, user id:%@", @(self.iSudFSMMG.isPlaying), self.model.user.userID);
+            DDLogDebug(@"is game playing:%@, user id:%@", @(self.ISUDFSMMG.isPlaying), self.model.user.userID);
             [self.gameimgLabel setHidden:false];
         }
     }
@@ -311,7 +311,7 @@
         }
         /// 设置队长状态 - （队长有且只有一个）
         [self.gameCaptainView setHidden:true];
-        BOOL isCaptain = [self.iSudFSMMG isPlayerIsCaptain:self.model.user.userID];
+        BOOL isCaptain = [self.ISUDFSMMG isPlayerIsCaptain:self.model.user.userID];
         if (isCaptain) {
             [self.gameCaptainView setHidden:false];
         }
@@ -321,16 +321,16 @@
         [self.gameStateLabel setHidden:true];
 
         /// 是否还在游戏中
-        if (![self.iSudFSMMG isPlayerInGame:self.model.user.userID]) {
+        if (![self.ISUDFSMMG isPlayerInGame:self.model.user.userID]) {
             // 不在游戏中
             [self hiddenGameStateViews:false];
         } else {
             // 在游戏大厅中
-            if ([self.iSudFSMMG isPlayerIsPlaying:self.model.user.userID]) {
+            if ([self.ISUDFSMMG isPlayerIsPlaying:self.model.user.userID]) {
                 // 正在玩游戏
                 [self hiddenGameStateViews:false];
                 [self.gamingImageView setHidden:false];
-            } else if ([self.iSudFSMMG isPlayerIsReady:self.model.user.userID]) {
+            } else if ([self.ISUDFSMMG isPlayerIsReady:self.model.user.userID]) {
                 // 准备
                 [self.gameStateLabel setHidden:false];
                 self.gameStateLabel.text = NSString.dt_room_is_ready;

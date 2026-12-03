@@ -37,7 +37,7 @@
     if (self.customImageHeightBlock) {
         return self.customImageHeightBlock();
     }
-    return (kScreenWidth - 16 * 2 - 13 * 2 - 9 * 2) / 3;
+    return MAX(0, CGRectGetWidth(self.containerView.bounds) - 44.0 / 3.0);
 }
 
 - (void)setIndexPath:(NSIndexPath *)indexPath {
@@ -55,7 +55,12 @@
         } else {
             make.trailing.mas_equalTo(-13-marginL);
         }
-        make.size.mas_equalTo(CGSizeMake(w, 52));
+        if (self.customImageHeightBlock) {
+            make.width.mas_equalTo(w);
+        } else {
+            make.width.equalTo(self.containerView).offset(-44.0 / 3.0);
+        }
+        make.height.mas_equalTo(52);
     }];
 }
 
@@ -75,7 +80,12 @@
     [self.gameImageView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.mas_equalTo(0);
         make.trailing.mas_equalTo(0);
-        make.size.mas_equalTo(CGSizeMake(w, 52));
+        if (self.customImageHeightBlock) {
+            make.width.mas_equalTo(w);
+        } else {
+            make.width.equalTo(self.containerView).offset(-44.0 / 3.0);
+        }
+        make.height.mas_equalTo(52);
     }];
     [self.nameLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.leading.mas_equalTo(8);

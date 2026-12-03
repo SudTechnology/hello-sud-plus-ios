@@ -1,0 +1,9 @@
+framework module SUDCoreKit {
+  umbrella header "SUDAdBridgeDefines.h"
+  header "SUDLanguageHelper.h"
+  header "SUDJsonUtils.h"
+  header "SUDThreadUtils.h"
+
+  export *
+  module * { export * }
+}

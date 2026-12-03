@@ -45,23 +45,23 @@
 }
 
 /// 可点击区域(棒球) MG_BASEBALL_SET_CLICK_RECT
-- (void)onGameMGCommonSetClickRect:(nonnull id <ISudFSMStateHandle>)handle model:(MgCommonSetClickRect *)model{
+- (void)onGameMGCommonSetClickRect:(nonnull id <ISUDFSMStateHandle>)handle model:(MgCommonSetClickRect *)model{
     self.gameClickRect = model;
 }
 
 
-- (void)onGameMGCommonHideGameScene:(nonnull id <ISudFSMStateHandle>)handle {
+- (void)onGameMGCommonHideGameScene:(nonnull id <ISUDFSMStateHandle>)handle {
     DDLogDebug(@"mg：隐藏主界面");
 //    [self hideGameView];
     [self.interactiveGameManager destoryGame];
 }
 
 
-- (void)onGameMGCommonShowGameScene:(nonnull id <ISudFSMStateHandle>)handle {
+- (void)onGameMGCommonShowGameScene:(nonnull id <ISUDFSMStateHandle>)handle {
     DDLogDebug(@"mg：显示主界面");
 }
 
-- (void)onGameMGCommonPrepareFinish:(nonnull id <ISudFSMStateHandle>)handle {
+- (void)onGameMGCommonPrepareFinish:(nonnull id <ISUDFSMStateHandle>)handle {
     DDLogDebug(@"mg：前期准备完成");
     self.isGamePrepareOK = YES;
     [self closeLoadingView];
@@ -73,7 +73,7 @@
     [self.sudFSTAPPDecorator notifyAppCommonCustomHelpInfo:model];
 }
 
-- (void)onGameMGCommonUsersInfo:(id<ISudFSMStateHandle>)handle model:(MgCommonUsersInfoModel *)model {
+- (void)onGameMGCommonUsersInfo:(id<ISUDFSMStateHandle>)handle model:(MgCommonUsersInfoModel *)model {
     
     DDLogDebug(@"mg:获取用户信息");
     [UserService.shared asyncCacheUserInfo:model.uids forceRefresh:NO finished:^{
@@ -96,7 +96,7 @@
 }
 
 /// 创建订单 MG_COMMON_GAME_CREATE_ORDER
-- (void)onGameMGCommonGameCreateOrder:(nonnull id <ISudFSMStateHandle>)handle model:(MgCommonGameCreateOrderModel *)model {
+- (void)onGameMGCommonGameCreateOrder:(nonnull id <ISUDFSMStateHandle>)handle model:(MgCommonGameCreateOrderModel *)model {
 
     ReqAppOrderModel *reqModel = ReqAppOrderModel.new;
     reqModel.roomId = kAudioRoomService.currentRoomVC.roomID;
@@ -121,7 +121,7 @@
 }
 
 /// 游戏通知app获取积分 MG_COMMON_GAME_SCORE
-- (void)onGameMGCommonGameGetScore:(nonnull id <ISudFSMStateHandle>)handle model:(MGCommonGameGetScoreModel *)model {
+- (void)onGameMGCommonGameGetScore:(nonnull id <ISUDFSMStateHandle>)handle model:(MGCommonGameGetScoreModel *)model {
     DDLogDebug(@"onGameMGCommonGameScore");
     [UserService.shared reqUserCoinDetail:^(int64_t i) {
         DDLogError(@"onGameMGCommonGameScore notify game score:%@", @(i));

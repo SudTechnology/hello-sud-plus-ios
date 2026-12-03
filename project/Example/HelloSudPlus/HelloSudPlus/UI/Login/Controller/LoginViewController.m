@@ -18,6 +18,8 @@
 @property (nonatomic, strong) UITextField *nameTextField;
 @property (nonatomic, strong) UIButton *changeBtn;
 @property (nonatomic, strong) UIButton *loginBtn;
+@property (nonatomic, strong) UIScrollView *formScrollView;
+@property (nonatomic, strong) UIView *formContentView;
 
 @end
 
@@ -37,13 +39,18 @@
 }
 
 - (void)dtAddViews {
-    [self.view addSubview:self.iconImageView];
-    [self.view addSubview:self.titleLabel];
-    [self.view addSubview:self.nameTitleLabel];
-    [self.view addSubview:self.fieldView];
+    self.formScrollView = [[UIScrollView alloc] init];
+    self.formScrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    [self.view addSubview:self.formScrollView];
+    self.formContentView = [[UIView alloc] init];
+    [self.formScrollView addSubview:self.formContentView];
+    [self.formContentView addSubview:self.iconImageView];
+    [self.formContentView addSubview:self.titleLabel];
+    [self.formContentView addSubview:self.nameTitleLabel];
+    [self.formContentView addSubview:self.fieldView];
     [self.fieldView addSubview:self.nameTextField];
     [self.fieldView addSubview:self.changeBtn];
-    [self.view addSubview:self.loginBtn];
+    [self.formContentView addSubview:self.loginBtn];
     [self changeNodeEvent];
 }
 
@@ -132,8 +139,22 @@
 }
 
 - (void)dtLayoutViews {
+    [self.formScrollView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing);
+    }];
+    self.formContentView.translatesAutoresizingMaskIntoConstraints = NO;
+    [NSLayoutConstraint activateConstraints:@[
+        [self.formContentView.topAnchor constraintEqualToAnchor:self.formScrollView.contentLayoutGuide.topAnchor],
+        [self.formContentView.bottomAnchor constraintEqualToAnchor:self.formScrollView.contentLayoutGuide.bottomAnchor],
+        [self.formContentView.leadingAnchor constraintEqualToAnchor:self.formScrollView.contentLayoutGuide.leadingAnchor],
+        [self.formContentView.trailingAnchor constraintEqualToAnchor:self.formScrollView.contentLayoutGuide.trailingAnchor],
+        [self.formContentView.widthAnchor constraintEqualToAnchor:self.formScrollView.frameLayoutGuide.widthAnchor]
+    ]];
     [self.iconImageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.mas_equalTo(126);
+        make.top.mas_equalTo(80);
         make.leading.mas_equalTo(30);
         make.size.mas_equalTo(CGSizeMake(68, 22));
     }];
@@ -167,6 +188,7 @@
         make.trailing.mas_equalTo(-30);
         make.top.mas_equalTo(self.changeBtn.mas_bottom).offset(190);
         make.height.mas_equalTo(44);
+        make.bottom.equalTo(self.formContentView).offset(-32);
     }];
 }
 

@@ -6,6 +6,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -23,9 +24,9 @@ NS_ASSUME_NONNULL_BEGIN
 + (NSMutableAttributedString *)getAttributedStringWithString:(NSString *)string color:(NSString*)color;
 
 /// 当前APP window视图
-+ (UIWindow *)currentWindow;
++ (nullable UIWindow *)currentWindow;
 //获取当前最上层的控制器
-+ (UIViewController *)currentViewController;
++ (nullable UIViewController *)currentViewController;
 
 /// 复制内容到剪切板
 /// @param content content

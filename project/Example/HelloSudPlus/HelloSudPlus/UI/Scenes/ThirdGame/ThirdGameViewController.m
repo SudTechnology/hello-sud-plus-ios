@@ -8,6 +8,7 @@
 
 #import "ThirdGameViewController.h"
 #import "ThirdGameView.h"
+#import "ThirdSceneGameEventHandler.h"
 
 @interface ThirdGameViewController ()
 @property(nonatomic, strong)ThirdGameView *thirdGameView;
@@ -34,6 +35,14 @@
 //    return NO;
 //}
 //
+
+
+/// 创建游戏事件处理模块
+- (BaseSceneGameEventHandler *)createGameEventHandler {
+    return ThirdSceneGameEventHandler.new;
+}
+
+
 ///// 是否展示火箭
 - (BOOL)shouldShowRocket {
     return NO;

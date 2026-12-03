@@ -12,7 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface GameMicContentView : BaseView
 
-@property (nonatomic, weak) SudFSMMGDecorator *iSudFSMMG;
+@property (nonatomic, weak) SudFSMMGDecorator *ISUDFSMMG;
 
 typedef void(^OnUpdateMicArrCallBack)(NSArray <AudioMicroView *> *micArr);
 @property (nonatomic, copy) OnUpdateMicArrCallBack updateMicArrCallBack;

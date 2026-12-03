@@ -1,0 +1,51 @@
+{
+  "originHash" : "be503c6e46279e2f98fc4128ba0eed650b5ce6f40e17e2652c57e1d811f36aa2",
+  "pins" : [
+    {
+      "identity" : "mjextension",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/CoderMJLee/MJExtension.git",
+      "state" : {
+        "revision" : "03ceefbcb51be045e0b4d252442a2fb2939d52ae",
+        "version" : "3.4.2"
+      }
+    },
+    {
+      "identity" : "sdwebimage",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SDWebImage/SDWebImage.git",
+      "state" : {
+        "revision" : "2de3a496eaf6df9a1312862adcfd54acd73c39c0",
+        "version" : "5.21.7"
+      }
+    },
+    {
+      "identity" : "snapkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SnapKit/SnapKit.git",
+      "state" : {
+        "revision" : "2842e6e84e82eb9a8dac0100ca90d9444b0307f4",
+        "version" : "5.7.1"
+      }
+    },
+    {
+      "identity" : "sud-core-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SUD-GLOBAL/sud-core-ios.git",
+      "state" : {
+        "revision" : "0983fb2f87c2c26d078995901d1bf284fd8be3dc",
+        "version" : "3.0.0"
+      }
+    },
+    {
+      "identity" : "sud-gi-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SUD-GLOBAL/sud-gi-ios.git",
+      "state" : {
+        "revision" : "8519f9d823e9a009a4c4d1e3986897642c4e507e",
+        "version" : "3.0.0"
+      }
+    }
+  ],
+  "version" : 3
+}

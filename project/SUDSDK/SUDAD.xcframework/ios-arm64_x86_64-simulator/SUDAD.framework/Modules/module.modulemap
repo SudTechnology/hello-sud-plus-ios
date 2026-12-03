@@ -1,0 +1,6 @@
+framework module SUDAD {
+  umbrella header "SUDAD-umbrella.h"
+
+  export *
+  module * { export * }
+}

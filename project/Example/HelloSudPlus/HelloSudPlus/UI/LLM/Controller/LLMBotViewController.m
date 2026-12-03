@@ -27,6 +27,7 @@
 
 @interface LLMBotViewController () <UICollectionViewDelegate, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout>
 @property(nonatomic, strong) UICollectionView *collectionView;
+@property(nonatomic, assign) CGSize lastCollectionViewSize;
 @property(nonatomic, strong) NSMutableArray *dataList;
 /// 头部数据源
 @property(nonatomic, strong) NSMutableArray <HSSceneModel *> *headerSceneList;
@@ -97,6 +98,18 @@
     [self addRefreshHeader];
 }
 
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGSize size = self.collectionView.bounds.size;
+    if (size.width > 0 && !CGSizeEqualToSize(size, self.lastCollectionViewSize)) {
+        self.lastCollectionViewSize = size;
+        for (LLMTailFooterReusableView *footer in [self.collectionView visibleSupplementaryViewsOfKind:UICollectionElementKindSectionFooter]) {
+            self.tailH = (NSInteger)ceil([footer perferHeight]);
+        }
+        [self.collectionView.collectionViewLayout invalidateLayout];
+    }
+}
+
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
 }
@@ -110,14 +123,16 @@
 - (void)dtLayoutViews {
 
     [self.topView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.leading.trailing.equalTo(@0);
+        make.top.equalTo(@0);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing);
         make.height.equalTo(self.view).multipliedBy(0.5);
     }];
     [self.collectionView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(@(kAppSafeTop));
-        make.leading.mas_equalTo(0);
-        make.trailing.mas_equalTo(0);
-        make.bottom.mas_equalTo(-kTabBarHeight);
+        make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop);
+        make.leading.equalTo(self.view.dt_safeAreaLayoutGuideLeading);
+        make.trailing.equalTo(self.view.dt_safeAreaLayoutGuideTrailing);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
     }];
 }
 
@@ -341,18 +356,19 @@
 
 - (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout sizeForItemAtIndexPath:(NSIndexPath *)indexPath {
     HSSceneModel *m = self.headerSceneList[indexPath.section];
-    CGFloat itemW = (kScreenWidth - 32) / 3;
+    CGFloat contentWidth = MAX(1, CGRectGetWidth(collectionView.bounds) - collectionView.contentInset.left - collectionView.contentInset.right - 32);
+    CGFloat itemW = MAX(1, floor(contentWidth / 3));
     CGFloat itemH = 62;
     if (m.sceneId == SceneTypeDisco) {
-        itemW = kScreenWidth - 32;
+        itemW = contentWidth;
         itemH = 200;
 
     } else if (m.sceneId == SceneTypeDanmaku) {
 
-        itemW = kScreenWidth - 32;
+        itemW = contentWidth;
         itemH = 140;
     } else if (m.sceneId == SceneTypeLeague) {
-        itemW = kScreenWidth - 32;
+        itemW = contentWidth;
         itemH = 142;
     }
 
@@ -363,20 +379,21 @@
 - (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout referenceSizeForHeaderInSection:(NSInteger)section {
     HSSceneModel *m = self.headerSceneList[section];
     UIFont *font = [UIFont systemFontOfSize:20 weight:UIFontWeightSemibold];
-    CGRect rect = [m.sceneName boundingRectWithSize:CGSizeMake(kScreenWidth - 62, 200) options:NSStringDrawingUsesLineFragmentOrigin attributes:@{NSFontAttributeName: font} context:nil];
+    CGFloat width = MAX(1, CGRectGetWidth(collectionView.bounds) - collectionView.contentInset.left - collectionView.contentInset.right);
+    CGRect rect = [m.sceneName boundingRectWithSize:CGSizeMake(MAX(1, width - 62), 200) options:NSStringDrawingUsesLineFragmentOrigin attributes:@{NSFontAttributeName: font} context:nil];
     CGFloat baseH = 46;
     CGFloat h = baseH + rect.size.height;
 
-    return CGSizeMake(kScreenWidth, h);
+    return CGSizeMake(width, h);
 }
 
 // 设置Footer的尺寸
 - (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout referenceSizeForFooterInSection:(NSInteger)section {
+    CGFloat width = MAX(1, CGRectGetWidth(collectionView.bounds) - collectionView.contentInset.left - collectionView.contentInset.right);
     if (self.headerSceneList.count - 1 == section) {
-//        return CGSizeMake(kScreenWidth, 12 + 780);
-        return CGSizeMake(kScreenWidth, self.tailH);
+        return CGSizeMake(width, self.tailH);
     }
-    return CGSizeMake(kScreenWidth, 12);
+    return CGSizeMake(width, 12);
 }
 
 - (UICollectionReusableView *)collectionView:(UICollectionView *)collectionView viewForSupplementaryElementOfKind:(NSString *)kind atIndexPath:(NSIndexPath *)indexPath {
@@ -457,6 +474,7 @@
         _collectionView.showsVerticalScrollIndicator = NO;
         _collectionView.showsHorizontalScrollIndicator = NO;
         _collectionView.contentInset = UIEdgeInsetsMake(0, 0, 0, 0);
+        _collectionView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
         [_collectionView registerClass:[GameItemCollectionViewCell class] forCellWithReuseIdentifier:@"GameItemCollectionViewCell"];
         [_collectionView registerClass:[GameItemFullCollectionViewCell class] forCellWithReuseIdentifier:@"GameItemFullCollectionViewCell"];
 

@@ -60,10 +60,8 @@
     if (!self.gameClickRect || self.gameClickRect.list.count == 0) {
         return YES;
     }
-    CGFloat scale = 1;
-    if (UIScreen.mainScreen.nativeScale > 0) {
-        scale = UIScreen.mainScreen.nativeScale;
-    }
+    UIScreen *screen = self.loadConfigModel.gameView.window.screen ?: UIScreen.mainScreen;
+    CGFloat scale = screen.scale > 0 ? screen.scale : 1;
 
     for (GameSetClickRectItem *item in self.gameClickRect.list) {
         CGRect rect = CGRectMake(item.x / scale, item.y / scale, item.width / scale, item.height / scale);
@@ -106,10 +104,10 @@
 - (GameViewInfoModel *)onGetGameViewInfo {
 
     GameViewInfoModel *m = [super onGetGameViewInfo];
-    m.view_game_rect.top = (kStatusBarHeight + 120) ;
-    m.view_game_rect.left = 0;
-    m.view_game_rect.bottom = (kAppSafeBottom + 150) ;
-    m.view_game_rect.right = 0;
+    UIEdgeInsets safeArea = self.loadConfigModel.gameView.safeAreaInsets;
+    CGFloat maxMargin = MAX(0, (m.view_size.height - 1) / 2);
+    m.view_game_rect.top = MIN(safeArea.top + 120, maxMargin);
+    m.view_game_rect.bottom = MIN(safeArea.bottom + 150, maxMargin);
     return m;
 }
 

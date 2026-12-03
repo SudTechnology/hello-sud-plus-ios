@@ -32,7 +32,7 @@
   <details> 
   <summary>Details</summary>
 
-      1. Refer to the SudGIP documentation, SudGIPWrapper, QuickStart, and the HelloSud demo (which showcases multiple scenarios, including custom scenarios);
+      1. Refer to the SUDGI documentation, SUDGIWrapper, QuickStart, and the HelloSud demo (which showcases multiple scenarios, including custom scenarios);
       2. Focus on your app's UI interaction, functionality, and implementation;
       For example:
       Adjusting the size and position of the game view;
@@ -48,36 +48,19 @@
 
 # 3-Minute Code Integration
 
-- Step 1: Import SudGIPSDK and SudGIPWrapper modules
-  <summary>CocoaPods import method</summary>
+- Step 1. Import SUDGI and SUDGIWrapper.
 
-      1. Add SudGIPWrapper dependency to the app's main Podfile;[Cocoapods new version](https://github.com/SudTechnology/sud-mgp-ios/blob/main/README_en.md)
-
-  [Cocoapods last version](https://github.com/SudTechnology/sud-mgp-ios)
+  The SDK uses the published CocoaPods release `SUDGI 3.0.0` and requires iOS 15 or later. `SUDGIWrapper` currently uses this repository's local wrapper. Its path is relative to this example's Podfile.
 
   ```ruby
-  pod 'SudGIPWrapper', '~> x.x.x'
+  platform :ios, '15.0'
+  pod 'SUDGI', '3.0.0'
+  pod 'SUDGIWrapper', :path => '../../'
   ```
 
-      2. Run pod install to add SudGIP SDK and SudGIPWrapper module dependencies to the project.
+  Run `pod install` in the example directory, then open `QuickStart.xcworkspace`. SUDGI includes SUDCoreKit and SUDReport as dependencies.
 
-  </details> 
-  <details> 
-  <details> 
-  <summary>Local pod import method</summary>
-
-      1. Copy all files in the SudGIPSDK and SudGIPWrapper directories, as well as the SudGIPWrapper.podspec file, to the target project's Podfile directory.
-      2. Add SudGIPWrapper dependency to the app's main Podfile;
-
-  ```ruby
-  pod 'SudGIPWrapper', :path => '../../'
-  ```
-
-      3. Run pod install to add SudGIP SDK and SudGIPWrapper module dependencies to the project.
-
-  </details> 
   <details>
-
   <summary>ASR recognition support (optional, supported in v1.6.0.1 and later)</summary>
 
       1. Add ASR speech recognition library dependency to the app's main Podfile;
@@ -254,15 +237,15 @@
   /// 加载游戏
   /// Load game
   - (void)loadGame:(int64_t)gameId {
-      // 配置加载SudGIP必须参数
-      // Set the required parameters for loading SudGIP
+      // 配置加载SUDGI必须参数
+      // Set the required parameters for loading SUDGI
       SudGameLoadConfigModel *sudGameConfigModel = [[SudGameLoadConfigModel alloc] init];
       // 申请的应用ID
       // Application ID
-      sudGameConfigModel.appId = SudGIP_APP_ID;
+      sudGameConfigModel.appId = SUDGI_APP_ID;
       // 申请的应用key
       // Application key
-      sudGameConfigModel.appKey = SudGIP_APP_KEY;
+      sudGameConfigModel.appKey = SUDGI_APP_KEY;
       // 是否测试环境，测试时为YES, 发布上线设置为NO
       // Set to YES during the test and NO when publishing online
       sudGameConfigModel.isTestEnv = SUD_GAME_TEST_ENV;
@@ -306,28 +289,28 @@
 
 ![QuickStartArch.png](doc/QuickStartArch.png)
 
-# 1. SudGIP SDK
+# 1. SUDGI SDK
 
-### 1.1 SudGIP Client SDK
+### 1.1 SUDGI Client SDK
 
-- [Download SudGIP-Android-v1.1.52.554.zip](https://github.com/SudTechnology/sud-mgp-android/releases)
-- [Download SudGIP-iOS-v1.1.52.527.zip](https://github.com/SudTechnology/sud-mgp-ios/releases)
+- [Download SUDGI-Android-v1.1.52.554.zip](https://github.com/SudTechnology/sud-mgp-android/releases)
+- [Download SUDGI-iOS-v1.1.52.527.zip](https://github.com/SudTechnology/sud-mgp-ios/releases)
 
 ### 1.2 Integration Documentation
 
 - [Integration Documentation](https://docs.sud.tech/en/app/Client/API/)
 - [FAQ](https://docs.sud.tech/en/app/Client/FAQ/)
 
-# 2. SudGIPWrapper
+# 2. SUDGIWrapper
 
-- SudGIPWrapper encapsulates SudGIP and simplifies the interface for app and game interaction ;
-- SudGIPWrapper is maintained and updated regularly ;
-- It is recommended for app integration to use SudGIPWrapper ;
-- SudGIPAPPState , SudGIPMGState , SudFSMMGListener , SudFSMMGDecorator , SudFSTAPPDecorator are core classes .
+- SUDGIWrapper encapsulates SUDGI and simplifies the interface for app and game interaction ;
+- SUDGIWrapper is maintained and updated regularly ;
+- It is recommended for app integration to use SUDGIWrapper ;
+- SUDGIAPPState , SUDGIMGState , SudFSMMGListener , SudFSMMGDecorator , SudFSTAPPDecorator are core classes .
 
 ### 2.1 App State and Game State
 
-- SudGIPAPPState encapsulates [App Common State](https://docs.sud.tech/en/app/Client/APPFST/CommonState.html);
+- SUDGIAPPState encapsulates [App Common State](https://docs.sud.tech/en/app/Client/APPFST/CommonState.html);
 - SudFSTAPPDecorator encapsulates two types of [ISudFSTAPP](https://docs.sud.tech/en/app/Client/API/ISudFSTAPP.html) interfaces, [notifyStateChange](https://docs.sud.tech/en/app/Client/APPFST/CommonState.html) and foo;
 - SudFSTAPPDecorator is responsible for encapsulating each App common state into an interface;
    <details> 
@@ -339,7 +322,7 @@
 
       @property (nonatomic, strong) id<ISudFSTAPP> iSudFSTAPP;
 
-      /// setI SudFSTAPP = [SudGIP loadMG:userId roomId:roomId code:code mgId:mgId language:language fsmMG:self.sudFSMMGDecorator rootView:rootView];
+      /// setI SudFSTAPP = [SUDGI loadMG:userId roomId:roomId code:code mgId:mgId language:language fsmMG:self.sudFSMMGDecorator rootView:rootView];
       - (void)setISudFSTAPP:(id<ISudFSTAPP>)iSudFSTAPP;
       ...
 
@@ -363,7 +346,7 @@
 
 ### 2.2 Game Calls App
 
-- SudGIPMGState encapsulates [Common State - Game](https://docs.sud.tech/en/app/Client/MGFSM/CommonStateGame.html) and [Common State - Player](https://docs.sud.tech/en/app/Client/MGFSM/CommonStatePlayer.html);
+- SUDGIMGState encapsulates [Common State - Game](https://docs.sud.tech/en/app/Client/MGFSM/CommonStateGame.html) and [Common State - Player](https://docs.sud.tech/en/app/Client/MGFSM/CommonStatePlayer.html);
 - SudFSMMGListener encapsulates three types of [ISudFSMMG](https://docs.sud.tech/en/app/Client/API/ISudFSMMG.html) callback functions, onGameStateChange, onPlayerStateChange, and onFoo;
 - SudFSMMGListener is responsible for encapsulating each game state into a separate callback function;
    <details> 
@@ -464,9 +447,9 @@
 # 3. QuickStart
 
 - 3.1 Please use the QuickStart project to run.
-- 3.2 QuickStart uses SudGIPWrapper and SudGIPSDK to enable fast integration of games.
+- 3.2 QuickStart uses SUDGIWrapper and SUDGI to enable fast integration of games.
 - 3.3 Quick integration guides: [StartUp-Android](https://docs.sud.tech/zh-CN/app/Client/StartUp-Android.html) and [StartUp-iOS](https://docs.sud.tech/zh-CN/app/Client/StartUp-iOS.html).
-- 3.4 QuickStartViewController(Game) contains the relevant call logic for the game section, which is responsible for login (App getCode) --> SudGIP.initSDK --> SudGIP.loadMG.
+- 3.4 QuickStartViewController(Game) contains the relevant call logic for the game section, which is responsible for login (App getCode) --> SUDGI.initSDK --> SUDGI.loadMG.
 - 3.5 QuickStartViewController displays the relevant UI for the game room.
 - 3.6 QuickStart Server [hello-sud-java](https://github.com/SudTechnology/hello-sud-java) contains the login (App getCode to obtain a short-term token code) functionality. If it cannot be accessed, please contact SUD to add the GitHub account.
 
@@ -480,6 +463,6 @@
 ![Android](doc/hello_sudplus_android.png)
 ![iPhone](doc/hello_sudplus_iphone.png)
 
-# 5. Sequence Diagram of Client App and SudGIP SDK Calls
+# 5. Sequence Diagram of Client App and SUDGI SDK Calls
 
-![AppCallSudGIPSeqDiag.png](doc/AppCallSudMGPSeqDiag.png)
+![AppCallSUDGISeqDiag.png](doc/AppCallSUDGISeqDiag.png)

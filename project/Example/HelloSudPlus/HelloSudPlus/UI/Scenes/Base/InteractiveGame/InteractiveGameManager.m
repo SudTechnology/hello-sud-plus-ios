@@ -191,7 +191,7 @@
 - (void)loadGame {
     
     // 自定义进度条
-    [[SudGIP getCfg] setShowCustomLoading:YES];
+    [[SUDGI getCfg] setShowCustomLoading:YES];
     
     NSString *appID = AppService.shared.configModel.sudCfg.appId;
     NSString *appKey = AppService.shared.configModel.sudCfg.appKey;
@@ -208,7 +208,7 @@
     }
     BOOL isTest = false;
 #if DEBUG
-    [ISudAPPD e:HsAppPreferences.shared.gameEnvType];
+    [ISUDAPPD e:HsAppPreferences.shared.gameEnvType];
     if (HsAppPreferences.shared.gameEnvType != HsGameEnvTypePro) {
         isTest = YES;
     }

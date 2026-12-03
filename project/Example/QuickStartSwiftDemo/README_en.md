@@ -1,7 +1,18 @@
-# SwiftDemo of SudMGP
+# SwiftDemo of SUDGI
 
-- Step 1: Open `QuickStartSwiftDemo.xcworkspace`, select the `QuickStartSwiftDemo` scheme, and run it. Xcode resolves `SudGIPWrapper` 1.6.6 and `SnapKit` 5.7.1 through Swift Package Manager. The wrapper brings in `SudGIP` 1.6.10 and `MJExtension`.
-  In your own project, use **File > Add Package Dependencies…** to add `https://github.com/SudTechnology/SudMGPWrapper.git`. Choose **Exact Version** 1.6.6 and add the `SudGIPWrapper` product to your app target.
+- Step 1. Open `QuickStartSwiftDemo.xcodeproj` in Xcode and wait for Swift Package Manager to resolve dependencies.
+
+  This repository's `project/Package.swift` builds the local `SUDGIWrapper` and depends on the `SUDGI` product from the official package `https://github.com/SUD-GLOBAL/sud-gi-ios.git`, pinned to `3.0.0`. The official package includes SUDCoreKit, SUDReport, and the audio libraries. `MJExtension 3.4.2` and `SnapKit 5.7.1` use their GitHub Swift Packages.
+
+  See the [OpenPaaS integration guide](https://github.com/SudTechnology/Hello-SUD-OpenPaaS-iOS#swift-package-manager) for adding the official package.
+
+  Resolve dependencies and run an unsigned build from this directory.
+
+  ```sh
+  xcodebuild -resolvePackageDependencies -project QuickStartSwiftDemo.xcodeproj -scheme QuickStartSwiftDemo
+  xcodebuild -project QuickStartSwiftDemo.xcodeproj -scheme QuickStartSwiftDemo \
+    -configuration Debug -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+  ```
 
 - 2: Copy reusable code files into the project under SudGameHelper.
 - 3: Create a bridging header file named xxxx-Bridging-Header.h and import the game operation header files inside it:
@@ -38,7 +49,7 @@
        // Current user id
        sudGameConfigModel.userId = self.userId
 
-       self.sudGameManager.loadGame(sudGameConfigModel)
+       self.sudGameManager.loadGame(sudGameConfigModel, success: nil, fail: nil)
    }
 
    /// Destroy game
